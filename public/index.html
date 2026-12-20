@@ -2,49 +2,56 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Application Desk — Chat-First Job Tracker</title>
+<title>Application Desk — Job Application & Correspondence Workspace</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=JetBrains+Mono:wght@400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
   :root {
-    --bg-app: #F4F2EC;
-    --bg-sidebar: #FAF9F6;
+    --bg-app: #F8FAFC;
+    --bg-sidebar: #FFFFFF;
     --bg-surface: #FFFFFF;
-    --bg-chat: #EFECE3;
-    --bg-hover: #F1EFE8;
-    --bg-active: #E8F0E8;
+    --bg-canvas: #F1F5F9;
+    --bg-subtle: #F8FAFC;
+    --bg-hover: #F1F5F9;
+    --bg-active: #EFF6FF;
 
-    --ink: #18202C;
-    --ink-soft: #475569;
-    --muted: #6E7785;
-    --border: #E4E0D5;
-    --border-strong: #CFC9B8;
+    --ink: #0F172A;
+    --ink-soft: #334155;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
 
-    --accent: #1F6F54;
-    --accent-hover: #175741;
-    --accent-soft: #E3F2EC;
+    --primary: #0F172A;
+    --primary-hover: #1E293B;
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --accent-border: #BFDBFE;
 
-    --bubble-out: #DCF1E1;
-    --bubble-out-border: #C3E3CB;
-    --bubble-in: #FFFFFF;
-    --bubble-in-border: #E5E1D6;
+    --outbound-accent: #3B82F6;
+    --inbound-accent: #10B981;
+    --note-accent: #D97706;
+    --note-bg: #FFFDF5;
+    --note-border: #FDE68A;
 
-    --status-applied-bg: #E6EEF8; --status-applied-fg: #2B5B8C;
-    --status-interview-bg: #FEF3C7; --status-interview-fg: #9A5B13;
-    --status-offer-bg: #DCFCE7; --status-offer-fg: #166534;
-    --status-rejected-bg: #FEE2E2; --status-rejected-fg: #991B1B;
-    --status-ghosted-bg: #E5E7EB; --status-ghosted-fg: #4B5563;
+    --status-applied-bg: #EFF6FF; --status-applied-fg: #1D4ED8; --status-applied-bd: #BFDBFE;
+    --status-interview-bg: #FFFBEB; --status-interview-fg: #B45309; --status-interview-bd: #FDE68A;
+    --status-offer-bg: #ECFDF5; --status-offer-fg: #047857; --status-offer-bd: #A7F3D0;
+    --status-rejected-bg: #FEF2F2; --status-rejected-fg: #B91C1C; --status-rejected-bd: #FECACA;
+    --status-ghosted-bg: #F1F5F9; --status-ghosted-fg: #475569; --status-ghosted-bd: #CBD5E1;
 
-    --danger: #C24135;
-    --danger-bg: #FDECEC;
+    --danger: #DC2626;
+    --danger-bg: #FEF2F2;
+    --danger-border: #FECACA;
 
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --shadow-sm: 0 1px 2px rgba(24, 32, 44, 0.05);
-    --shadow-md: 0 6px 20px rgba(24, 32, 44, 0.09);
-    --shadow-lg: 0 16px 40px rgba(24, 32, 44, 0.16);
+    --radius-sm: 5px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
   }
 
   * { box-sizing: border-box; }
@@ -56,10 +63,11 @@
     overflow: hidden;
     background: var(--bg-app);
     color: var(--ink);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 14px;
-    line-height: 1.45;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   button, input, select, textarea {
@@ -68,21 +76,41 @@
     color: inherit;
   }
 
+  svg.ico {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    flex-shrink: 0;
+  }
+  svg.ico-sm { width: 13px; height: 13px; }
+  svg.ico-lg { width: 18px; height: 18px; }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
   /* =========================================================
-     APP SHELL (3-PANE FULL VIEWPORT)
+     APP SHELL (3-PANE ENTERPRISE WORKSPACE)
      ========================================================= */
   .app-shell {
     display: flex;
     height: 100vh;
     width: 100vw;
     overflow: hidden;
+    background: var(--bg-app);
   }
 
-  /* ---------------- LEFT SIDEBAR (Conversations + Email Switcher) ---------------- */
+  /* ---------------- LEFT SIDEBAR (Pipeline Directory) ---------------- */
   .left-rail {
-    width: 325px;
+    width: 320px;
     min-width: 280px;
-    max-width: 360px;
+    max-width: 350px;
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border);
     display: flex;
@@ -92,10 +120,9 @@
     z-index: 20;
   }
 
-  /* Email Account Switcher (Top of Left Rail) */
   .account-switcher-wrap {
     position: relative;
-    padding: 12px 14px 10px;
+    padding: 14px 14px 12px;
     border-bottom: 1px solid var(--border);
     background: var(--bg-surface);
   }
@@ -104,54 +131,59 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 11px;
   }
   .brand-title {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 19px;
+    font-size: 14.5px;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--ink);
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
   }
-  .brand-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--accent);
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .account-trigger {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    background: var(--bg-sidebar);
+    gap: 9px;
+    padding: 7px 9px;
+    background: var(--bg-subtle);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     cursor: pointer;
     text-align: left;
-    transition: all 0.15s ease;
+    transition: border-color 0.14s ease, background 0.14s ease;
   }
   .account-trigger:hover {
-    border-color: var(--accent);
-    background: #fff;
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
   }
   .account-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--accent);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--primary);
     color: #fff;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 11.5px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    letter-spacing: 0.02em;
   }
   .account-meta {
     min-width: 0;
@@ -163,7 +195,8 @@
     color: var(--ink);
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    line-height: 1.25;
   }
   .account-email {
     font-size: 11.5px;
@@ -174,8 +207,9 @@
   }
   .account-caret {
     color: var(--muted);
-    font-size: 11px;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
   }
 
   .account-menu {
@@ -188,7 +222,7 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-lg);
     z-index: 100;
-    padding: 6px;
+    padding: 5px;
     display: none;
   }
   .account-menu.open { display: block; }
@@ -196,7 +230,7 @@
     font-size: 10.5px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--muted);
     padding: 6px 8px 4px;
   }
@@ -205,7 +239,7 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 8px;
+    padding: 7px 8px;
     border: none;
     background: transparent;
     border-radius: var(--radius-sm);
@@ -217,28 +251,28 @@
   .account-option .check {
     margin-left: auto;
     color: var(--accent);
-    font-weight: 700;
-    font-size: 13px;
+    display: flex;
+    align-items: center;
   }
   .account-menu-divider {
     height: 1px;
     background: var(--border);
-    margin: 6px 0;
+    margin: 5px 0;
   }
   .account-menu-action {
     width: 100%;
-    padding: 8px 10px;
+    padding: 7px 9px;
     border: none;
     background: transparent;
     border-radius: var(--radius-sm);
     color: var(--accent);
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: 12px;
     text-align: left;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
   }
   .account-menu-action:hover { background: var(--accent-soft); }
 
@@ -246,43 +280,49 @@
   .rail-actions {
     padding: 10px 14px;
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 1fr auto auto;
     gap: 6px;
     border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
   }
 
   /* Search & Filter */
   .rail-search {
-    padding: 10px 14px 6px;
+    padding: 10px 14px 8px;
   }
   .search-input-wrap {
     position: relative;
   }
   .search-input-wrap input {
     width: 100%;
-    padding: 8px 10px 8px 32px;
+    padding: 7px 10px 7px 31px;
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
-    font-size: 13px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    font-size: 12.5px;
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
   }
-  .search-input-wrap input:focus { border-color: var(--accent); }
+  .search-input-wrap input:focus {
+    border-color: var(--accent);
+    background: var(--bg-surface);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
   .search-icon {
     position: absolute;
-    left: 10px;
+    left: 9px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--muted);
-    font-size: 13px;
+    display: flex;
+    align-items: center;
     pointer-events: none;
   }
 
   .filter-pills {
     display: flex;
-    gap: 4px;
-    padding: 4px 14px 10px;
+    gap: 2px;
+    padding: 0 10px 8px;
     overflow-x: auto;
     border-bottom: 1px solid var(--border);
     scrollbar-width: none;
@@ -291,78 +331,108 @@
   .filter-pill {
     border: 1px solid transparent;
     background: transparent;
-    color: var(--ink-soft);
-    font-size: 12px;
+    color: var(--muted);
+    font-size: 11px;
     font-weight: 500;
-    padding: 4px 9px;
-    border-radius: 99px;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
     transition: all 0.12s;
   }
-  .filter-pill:hover { background: var(--bg-hover); }
+  .filter-pill:hover { background: var(--bg-hover); color: var(--ink); }
   .filter-pill.active {
-    background: var(--ink);
+    background: var(--primary);
     color: #fff;
   }
   .filter-pill .cnt {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    opacity: 0.75;
+    font-size: 10px;
+    opacity: 0.78;
   }
 
-  /* Conversation List */
+  /* Application Pipeline List */
   .convo-list {
     flex: 1;
     overflow-y: auto;
-    padding: 6px 8px;
+    padding: 0;
   }
   .convo-item {
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 10px;
-    border-radius: var(--radius-md);
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 14px 11px 13px;
     cursor: pointer;
     transition: background 0.12s ease;
-    margin-bottom: 2px;
-    border: 1px solid transparent;
+    border-bottom: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    background: var(--bg-surface);
   }
-  .convo-item:hover { background: var(--bg-hover); }
+  .convo-item:hover { background: var(--bg-subtle); }
   .convo-item.active {
     background: var(--bg-active);
-    border-color: #C7DFCE;
+    border-left-color: var(--accent);
   }
-  .convo-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-    font-weight: 700;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: #fff;
-    letter-spacing: -0.02em;
-  }
-  .convo-body {
-    flex: 1;
-    min-width: 0;
-  }
+
   .convo-top {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
+    gap: 8px;
+  }
+  .convo-company-wrap {
+    display: flex;
+    align-items: center;
     gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .unread-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
   }
   .convo-company {
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .convo-item.active .convo-company { color: #1E3A8A; }
+
+  .stage-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1.5px 7px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.01em;
+  }
+  .stage-Applied { background: var(--status-applied-bg); color: var(--status-applied-fg); border-color: var(--status-applied-bd); }
+  .stage-Interviewing { background: var(--status-interview-bg); color: var(--status-interview-fg); border-color: var(--status-interview-bd); }
+  .stage-Offer { background: var(--status-offer-bg); color: var(--status-offer-fg); border-color: var(--status-offer-bd); }
+  .stage-Rejected { background: var(--status-rejected-bg); color: var(--status-rejected-fg); border-color: var(--status-rejected-bd); }
+  .stage-Ghosted { background: var(--status-ghosted-bg); color: var(--status-ghosted-fg); border-color: var(--status-ghosted-bd); }
+
+  .convo-mid {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .convo-role {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-soft);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -373,23 +443,16 @@
     color: var(--muted);
     flex-shrink: 0;
   }
-  .convo-role {
-    font-size: 12px;
-    color: var(--ink-soft);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 1px;
-  }
+
   .convo-bottom {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    margin-top: 4px;
+    gap: 8px;
+    margin-top: 1px;
   }
   .convo-snippet {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
@@ -399,50 +462,48 @@
   .convo-badges {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     flex-shrink: 0;
+  }
+  .convo-att-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--muted);
   }
   .unread-pill {
     background: var(--accent);
     color: #fff;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
-    font-weight: 700;
-    min-width: 18px;
-    height: 18px;
+    font-weight: 600;
+    min-width: 17px;
+    height: 17px;
     padding: 0 5px;
-    border-radius: 99px;
+    border-radius: 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .dot-Applied { background: #3B82F6; }
-  .dot-Interviewing { background: #F59E0B; }
-  .dot-Offer { background: #10B981; }
-  .dot-Rejected { background: #EF4444; }
-  .dot-Ghosted { background: #9CA3AF; }
 
-  /* ---------------- CENTER STAGE (THE CHAT!) ---------------- */
+  /* ---------------- CENTER STAGE (Application & Correspondence) ---------------- */
   .chat-stage {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: var(--bg-chat);
+    background: var(--bg-canvas);
     position: relative;
   }
 
-  /* Chat Header */
+  /* Workspace Header */
   .chat-header {
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border);
-    padding: 12px 20px;
+    padding: 13px 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -456,16 +517,32 @@
     gap: 12px;
     min-width: 0;
   }
+  .company-monogram {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: -0.01em;
+  }
   .chat-header-info {
     min-width: 0;
   }
   .chat-header-title {
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 700;
+    letter-spacing: -0.015em;
     color: var(--ink);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -486,67 +563,100 @@
     flex-shrink: 0;
   }
 
+  /* Compact Metadata Strip under Header */
+  .record-meta-bar {
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .meta-label {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .meta-val {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .meta-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .meta-link:hover { text-decoration: underline; }
+
   .status-select {
     font-size: 12px;
     font-weight: 600;
     padding: 5px 10px;
-    border-radius: 99px;
+    border-radius: var(--radius-sm);
     border: 1px solid transparent;
     cursor: pointer;
     outline: none;
   }
-  .status-select.Applied { background: var(--status-applied-bg); color: var(--status-applied-fg); }
-  .status-select.Interviewing { background: var(--status-interview-bg); color: var(--status-interview-fg); }
-  .status-select.Offer { background: var(--status-offer-bg); color: var(--status-offer-fg); }
-  .status-select.Rejected { background: var(--status-rejected-bg); color: var(--status-rejected-fg); }
-  .status-select.Ghosted { background: var(--status-ghosted-bg); color: var(--status-ghosted-fg); }
+  .status-select.Applied { background: var(--status-applied-bg); color: var(--status-applied-fg); border-color: var(--status-applied-bd); }
+  .status-select.Interviewing { background: var(--status-interview-bg); color: var(--status-interview-fg); border-color: var(--status-interview-bd); }
+  .status-select.Offer { background: var(--status-offer-bg); color: var(--status-offer-fg); border-color: var(--status-offer-bd); }
+  .status-select.Rejected { background: var(--status-rejected-bg); color: var(--status-rejected-fg); border-color: var(--status-rejected-bd); }
+  .status-select.Ghosted { background: var(--status-ghosted-bg); color: var(--status-ghosted-fg); border-color: var(--status-ghosted-bd); }
 
   .autocheck-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
-    border-radius: 99px;
+    padding: 4px 9px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border);
-    background: var(--bg-sidebar);
-    font-size: 11.5px;
-    font-weight: 500;
+    background: var(--bg-subtle);
+    font-size: 11px;
+    font-weight: 600;
     color: var(--ink-soft);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.14s;
   }
-  .autocheck-pill:hover { border-color: var(--accent); color: var(--ink); }
+  .autocheck-pill:hover { border-color: var(--border-strong); color: var(--ink); background: var(--bg-hover); }
   .pulse-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: #10B981;
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
-    animation: pulse 2s infinite;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    animation: pulse 2.2s infinite;
   }
-  .pulse-dot.paused { background: #9CA3AF; animation: none; }
+  .pulse-dot.paused { background: #94A3B8; animation: none; }
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
-    70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    70% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
   }
 
-  /* Chat Messages Stream */
+  /* ---------------- CORRESPONDENCE STREAM (Structured Email Cards) ---------------- */
   .chat-stream {
     flex: 1;
     overflow-y: auto;
-    padding: 22px 28px;
+    padding: 20px 24px 24px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    background-color: var(--bg-chat);
-    background-image: radial-gradient(rgba(24, 32, 44, 0.065) 1px, transparent 1px);
-    background-size: 18px 18px;
+    background: var(--bg-canvas);
   }
 
   .chat-stream-inner {
     width: 100%;
-    max-width: 860px;
+    max-width: 880px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -554,128 +664,185 @@
   }
 
   .date-divider {
-    align-self: center;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(4px);
-    border: 1px solid var(--border);
-    padding: 3px 12px;
-    border-radius: 99px;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--muted);
-    margin: 6px 0;
-  }
-
-  .system-pill {
-    align-self: center;
-    background: rgba(24, 32, 44, 0.06);
-    padding: 5px 14px;
-    border-radius: 99px;
-    font-size: 12px;
-    color: var(--ink-soft);
-    text-align: center;
-  }
-
-  .msg-row {
     display: flex;
-    width: 100%;
-  }
-  .msg-row.outgoing { justify-content: flex-end; }
-  .msg-row.incoming { justify-content: flex-start; }
-
-  .msg-bubble {
-    max-width: 76%;
-    min-width: 180px;
-    padding: 11px 15px 9px;
-    border-radius: 14px;
-    box-shadow: var(--shadow-sm);
-    word-break: break-word;
-    position: relative;
-  }
-  .msg-row.outgoing .msg-bubble {
-    background: var(--bubble-out);
-    border: 1px solid var(--bubble-out-border);
-    border-bottom-right-radius: 4px;
-  }
-  .msg-row.incoming .msg-bubble {
-    background: var(--bubble-in);
-    border: 1px solid var(--bubble-in-border);
-    border-bottom-left-radius: 4px;
-  }
-  .msg-row.note .msg-bubble {
-    background: #FFF9DB;
-    border: 1px solid #F3E19B;
-    border-bottom-right-radius: 4px;
-  }
-
-  .msg-sender {
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 2px;
     font-size: 11px;
     font-weight: 600;
-    color: var(--accent);
-    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .date-divider::before,
+  .date-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-strong);
+    opacity: 0.6;
+  }
+
+  .system-log-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .system-log-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    flex-shrink: 0;
+  }
+  .system-log-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #94A3B8;
+    margin-left: auto;
+  }
+
+  .empty-thread-card {
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 28px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Email / Note Document Card */
+  .email-card {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+  .email-card.outgoing {
+    border-left-color: var(--outbound-accent);
+  }
+  .email-card.incoming {
+    border-left-color: var(--inbound-accent);
+  }
+  .email-card.note {
+    background: var(--note-bg);
+    border-color: var(--note-border);
+    border-left-color: var(--note-accent);
+  }
+
+  .email-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(248, 250, 252, 0.7);
+  }
+  .email-card.note .email-card-header {
+    background: rgba(254, 243, 199, 0.35);
+    border-bottom-color: var(--note-border);
+  }
+
+  .email-sender-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .email-sender-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .dir-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .dir-tag.outbound { background: #EFF6FF; color: #1D4ED8; }
+  .dir-tag.inbound { background: #ECFDF5; color: #047857; }
+  .dir-tag.note { background: #FEF3C7; color: #B45309; }
+
+  .email-timestamp {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .email-card-subject {
+    padding: 9px 16px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .email-card-body {
+    padding: 12px 16px 15px;
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .email-card-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-  }
-  .msg-row.outgoing .msg-sender { color: #165B43; }
-  .msg-subject {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 6px;
-    padding-bottom: 5px;
-    border-bottom: 1px solid rgba(24, 32, 44, 0.08);
-  }
-  .msg-body {
-    font-size: 13.8px;
-    line-height: 1.55;
-    color: var(--ink);
-    white-space: pre-wrap;
-  }
-  .msg-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 7px;
-    font-size: 10.5px;
-    color: var(--muted);
-    font-family: 'JetBrains Mono', monospace;
+    padding: 8px 16px;
+    background: #FFFBEB;
+    border-top: 1px solid #FDE68A;
+    font-size: 12px;
+    color: #92400E;
   }
   .status-hint-btn {
-    border: none;
-    background: var(--status-interview-bg);
-    color: var(--status-interview-fg);
-    font-family: 'Inter', sans-serif;
-    font-size: 11px;
+    border: 1px solid #F59E0B;
+    background: #FFFFFF;
+    color: #B45309;
+    font-size: 11.5px;
     font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 99px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    margin-right: auto;
+    transition: background 0.12s;
   }
-  .status-hint-btn:hover { filter: brightness(0.95); }
+  .status-hint-btn:hover { background: #FEF3C7; }
 
-  /* ---------------- INTEGRATED BOTTOM COMPOSER ---------------- */
+  /* ---------------- DOCKED EMAIL & NOTE COMPOSER ---------------- */
   .composer-wrap {
     background: var(--bg-surface);
     border-top: 1px solid var(--border);
-    padding: 12px 20px 14px;
+    padding: 12px 24px 14px;
     flex-shrink: 0;
   }
   .composer-inner {
-    max-width: 860px;
+    max-width: 880px;
     margin: 0 auto;
-    background: var(--bg-sidebar);
+    background: var(--bg-surface);
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     overflow: hidden;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.14s, box-shadow 0.14s;
+    box-shadow: var(--shadow-xs);
   }
   .composer-inner:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(31, 111, 84, 0.1);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
   }
 
   .composer-top-bar {
@@ -684,7 +851,7 @@
     justify-content: space-between;
     gap: 8px;
     padding: 7px 12px;
-    background: #F4F2EC;
+    background: var(--bg-subtle);
     border-bottom: 1px solid var(--border);
     flex-wrap: wrap;
   }
@@ -695,7 +862,7 @@
     flex-wrap: wrap;
   }
   .mode-tab {
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
     padding: 4px 9px;
     border-radius: var(--radius-sm);
@@ -703,23 +870,35 @@
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s;
   }
+  .mode-tab:hover { color: var(--ink); background: var(--bg-hover); }
   .mode-tab.active {
     background: var(--bg-surface);
     color: var(--ink);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--border);
+    box-shadow: var(--shadow-xs);
   }
 
   .composer-from-select {
     font-size: 11.5px;
     font-weight: 500;
-    padding: 3px 8px;
-    border-radius: 99px;
-    border: 1px solid var(--border-strong);
+    padding: 0 8px;
+    height: 27px;
+    line-height: 25px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
     background: var(--bg-surface);
-    color: var(--ink);
+    color: var(--ink-soft);
     cursor: pointer;
-    max-width: 230px;
+    max-width: 185px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    outline: none;
   }
 
   .template-chips {
@@ -728,6 +907,11 @@
     gap: 4px;
     flex-wrap: wrap;
   }
+  .tpl-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-right: 2px;
+  }
   .tpl-chip {
     border: 1px solid var(--border);
     background: var(--bg-surface);
@@ -735,16 +919,18 @@
     font-size: 11px;
     font-weight: 500;
     padding: 3px 8px;
-    border-radius: 99px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
+    transition: all 0.12s;
   }
-  .tpl-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .tpl-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
   .composer-fields {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto 1.2fr;
     align-items: center;
     gap: 8px;
-    padding: 6px 12px;
+    padding: 7px 12px;
     border-bottom: 1px solid var(--border);
     background: var(--bg-surface);
   }
@@ -759,8 +945,8 @@
     outline: none;
     background: transparent;
     font-size: 13px;
-    flex: 1;
-    min-width: 120px;
+    min-width: 100px;
+    color: var(--ink);
   }
 
   .composer-attachments {
@@ -776,10 +962,10 @@
     align-items: center;
     gap: 6px;
     background: var(--accent-soft);
-    border: 1px solid #B7DEC9;
-    color: #14523C;
+    border: 1px solid var(--accent-border);
+    color: #1E40AF;
     padding: 3px 8px;
-    border-radius: 99px;
+    border-radius: var(--radius-sm);
     font-size: 12px;
     font-weight: 500;
   }
@@ -790,39 +976,57 @@
     padding: 0 2px;
     font-size: 12px;
     color: inherit;
-    opacity: 0.75;
+    opacity: 0.7;
+    display: inline-flex;
+    align-items: center;
   }
   .att-chip button:hover { opacity: 1; }
 
-  .composer-input-row {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    padding: 8px 12px;
+  .composer-body-wrap {
+    padding: 8px 12px 6px;
     background: var(--bg-surface);
   }
-  .composer-input-row textarea {
-    flex: 1;
+  .composer-body-wrap textarea {
+    width: 100%;
     border: none;
     outline: none;
     resize: none;
-    min-height: 44px;
+    min-height: 58px;
     max-height: 180px;
-    padding: 4px 0;
-    font-size: 14px;
-    line-height: 1.5;
+    padding: 2px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
     background: transparent;
+    color: var(--ink);
   }
-  .composer-tools {
+
+  .composer-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+  .composer-left-tools {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex-shrink: 0;
+  }
+  .composer-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .kbd-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--muted);
   }
 
-  /* ---------------- RIGHT INSPECTOR DRAWER (Collapsible) ---------------- */
+  /* ---------------- RIGHT INSPECTOR DRAWER (Record Details & Files) ---------------- */
   .right-drawer {
-    width: 330px;
+    width: 320px;
     background: var(--bg-surface);
     border-left: 1px solid var(--border);
     display: flex;
@@ -840,21 +1044,29 @@
   }
   .drawer-tabs {
     display: flex;
+    align-items: center;
     border-bottom: 1px solid var(--border);
     padding: 0 14px;
-    gap: 14px;
-    background: var(--bg-sidebar);
+    gap: 16px;
+    background: var(--bg-subtle);
+    height: 46px;
+    flex-shrink: 0;
   }
   .drawer-tab {
     border: none;
     background: transparent;
-    padding: 13px 4px;
-    font-size: 13px;
+    padding: 12px 2px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
     border-bottom: 2px solid transparent;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
+  .drawer-tab:hover { color: var(--ink); }
   .drawer-tab.active {
     color: var(--accent);
     border-bottom-color: var(--accent);
@@ -866,7 +1078,7 @@
   }
 
   /* =========================================================
-     BUTTONS, FORMS, BADGES
+     BUTTONS, FORMS, CARDS
      ========================================================= */
   .btn {
     display: inline-flex;
@@ -875,23 +1087,33 @@
     gap: 6px;
     padding: 7px 12px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--accent);
-    background: var(--accent);
+    border: 1px solid var(--primary);
+    background: var(--primary);
     color: #fff;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.14s ease;
+    transition: all 0.13s ease;
     white-space: nowrap;
   }
-  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.accent {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn.accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
   .btn.secondary {
     background: var(--bg-surface);
     color: var(--ink);
     border: 1px solid var(--border-strong);
   }
-  .btn.secondary:hover { background: var(--bg-hover); border-color: var(--ink-soft); }
+  .btn.secondary:hover { background: var(--bg-hover); border-color: #94A3B8; }
+  .btn.secondary.active-toggle {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
   .btn.subtle {
     background: transparent;
     color: var(--ink-soft);
@@ -901,9 +1123,9 @@
   .btn.danger {
     background: var(--danger-bg);
     color: var(--danger);
-    border-color: #F5C2BE;
+    border-color: var(--danger-border);
   }
-  .btn.danger:hover { background: #FAD5D2; }
+  .btn.danger:hover { background: #FEE2E2; }
   .btn.sm { padding: 5px 9px; font-size: 12px; }
   .btn.icon-only { padding: 6px 8px; }
 
@@ -917,15 +1139,17 @@
   }
   .field input, .field select, .field textarea {
     width: 100%;
-    padding: 8px 10px;
+    padding: 7px 10px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     background: var(--bg-surface);
     font-size: 13px;
     outline: none;
+    transition: border-color 0.13s, box-shadow 0.13s;
   }
   .field input:focus, .field select:focus, .field textarea:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
   }
   .field textarea { resize: vertical; min-height: 76px; }
   .field-row {
@@ -943,9 +1167,11 @@
     padding: 9px 10px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--bg-sidebar);
+    background: var(--bg-subtle);
     margin-bottom: 8px;
+    transition: border-color 0.12s;
   }
+  .file-item:hover { border-color: var(--border-strong); }
   .file-item-info {
     min-width: 0;
     flex: 1;
@@ -955,19 +1181,23 @@
     font-weight: 600;
     color: var(--ink);
     text-decoration: none;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .file-item-name:hover { text-decoration: underline; color: var(--accent); }
+  .file-item-name:hover { color: var(--accent); }
   .file-item-meta {
     font-size: 11px;
     color: var(--muted);
     font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+    padding-left: 20px;
   }
 
-  /* Empty Welcome State */
+  /* Empty Welcome / Pipeline Overview State */
   .welcome-stage {
     flex: 1;
     display: flex;
@@ -975,33 +1205,66 @@
     align-items: center;
     justify-content: center;
     padding: 36px;
-    text-align: center;
-    background-color: var(--bg-chat);
-    background-image: radial-gradient(rgba(24, 32, 44, 0.065) 1px, transparent 1px);
-    background-size: 18px 18px;
+    background: var(--bg-canvas);
   }
   .welcome-card {
     background: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 34px 32px;
-    max-width: 480px;
-    box-shadow: var(--shadow-md);
+    padding: 32px;
+    width: 100%;
+    max-width: 540px;
+    box-shadow: var(--shadow-sm);
+  }
+  .welcome-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 6px;
   }
   .welcome-card h2 {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 25px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     margin: 0 0 8px;
+    color: var(--ink);
   }
   .welcome-card p {
     color: var(--muted);
     margin: 0 0 22px;
-    font-size: 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .welcome-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .kpi-tile {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 10px;
+  }
+  .kpi-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .kpi-lbl {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 4px;
   }
   .welcome-actions {
     display: flex;
     gap: 10px;
-    justify-content: center;
     flex-wrap: wrap;
   }
 
@@ -1011,7 +1274,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.48);
+    background: rgba(15, 23, 42, 0.45);
     backdrop-filter: blur(2px);
     display: none;
     align-items: center;
@@ -1022,6 +1285,7 @@
   .modal-backdrop.open { display: flex; }
   .modal {
     background: var(--bg-surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     width: 100%;
     max-width: 580px;
@@ -1033,7 +1297,7 @@
   }
   .modal.wide { max-width: 720px; }
   .modal-head {
-    padding: 16px 20px;
+    padding: 15px 20px;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -1041,19 +1305,24 @@
   }
   .modal-head h3 {
     margin: 0;
-    font-size: 16.5px;
+    font-size: 15.5px;
     font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .modal-close {
     border: none;
     background: transparent;
-    font-size: 20px;
     color: var(--muted);
     cursor: pointer;
-    line-height: 1;
     padding: 4px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
   }
-  .modal-close:hover { color: var(--ink); }
+  .modal-close:hover { color: var(--ink); background: var(--bg-hover); }
   .modal-body {
     padding: 18px 20px;
     overflow-y: auto;
@@ -1062,7 +1331,7 @@
   .modal-foot {
     padding: 12px 20px;
     border-top: 1px solid var(--border);
-    background: var(--bg-sidebar);
+    background: var(--bg-subtle);
     display: flex;
     justify-content: flex-end;
     gap: 8px;
@@ -1070,27 +1339,28 @@
 
   .seg-tabs {
     display: flex;
-    gap: 6px;
-    background: var(--bg-app);
-    padding: 4px;
+    gap: 4px;
+    background: var(--bg-canvas);
+    padding: 3px;
     border-radius: var(--radius-md);
+    border: 1px solid var(--border);
     margin-bottom: 16px;
   }
   .seg-tab {
     flex: 1;
     border: none;
     background: transparent;
-    padding: 8px 12px;
+    padding: 7px 12px;
     border-radius: var(--radius-sm);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
-    color: var(--ink-soft);
+    color: var(--muted);
     cursor: pointer;
   }
   .seg-tab.active {
     background: var(--bg-surface);
     color: var(--ink);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-xs);
   }
 
   .account-card {
@@ -1098,14 +1368,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 11px 12px;
+    padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     margin-bottom: 8px;
-    background: var(--bg-sidebar);
+    background: var(--bg-subtle);
   }
   .account-card.active {
-    border-color: var(--accent);
+    border-color: var(--accent-border);
     background: var(--accent-soft);
   }
 
@@ -1115,7 +1385,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     padding: 10px;
-    background: var(--bg-chat);
+    background: var(--bg-canvas);
     margin: 12px 0;
     display: flex;
     flex-direction: column;
@@ -1124,12 +1394,13 @@
   .preview-msg {
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
     font-size: 12.5px;
   }
-  .preview-msg.outgoing { background: var(--bubble-out); margin-left: 24px; }
-  .preview-msg.incoming { margin-right: 24px; }
+  .preview-msg.outgoing { border-left-color: var(--outbound-accent); }
+  .preview-msg.incoming { border-left-color: var(--inbound-accent); }
 
   /* Toast */
   .toast-container {
@@ -1142,30 +1413,31 @@
     gap: 8px;
   }
   .toast {
-    background: var(--ink);
+    background: var(--primary);
     color: #fff;
-    padding: 10px 15px;
+    padding: 10px 14px;
     border-radius: var(--radius-md);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     box-shadow: var(--shadow-lg);
-    animation: slideUp 0.2s ease;
+    animation: slideUp 0.18s ease;
     max-width: 340px;
   }
   .toast.error { background: var(--danger); }
-  .toast.success { background: var(--accent); }
+  .toast.success { background: #047857; }
   @keyframes slideUp {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
   /* Responsive */
   .mobile-back-btn { display: none; }
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .left-rail { width: 100%; max-width: none; }
     .app-shell.chat-open .left-rail { display: none; }
     .app-shell:not(.chat-open) .chat-stage { display: none; }
     .mobile-back-btn { display: inline-flex; }
+    .composer-fields { grid-template-columns: auto 1fr; }
     .right-drawer {
       position: fixed;
       right: 0;
@@ -1182,46 +1454,66 @@
 <div class="app-shell" id="appShell">
 
   <!-- =========================================================
-       LEFT RAIL: Email Switcher + Conversation List
+       LEFT RAIL: Mailbox Switcher + Application Pipeline
        ========================================================= -->
   <aside class="left-rail">
     <div class="account-switcher-wrap">
       <div class="brand-row">
-        <div class="brand-title"><span class="brand-dot"></span> Application Desk</div>
-        <button class="autocheck-pill" id="autoCheckBtn" title="Click to check for new replies now">
+        <div class="brand-title">
+          <span class="brand-mark">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          </span>
+          Application Desk
+        </div>
+        <button class="autocheck-pill" id="autoCheckBtn" title="Click to check all inboxes for new replies">
           <span class="pulse-dot" id="autoCheckDot"></span>
-          <span id="autoCheckLabel">Live</span>
+          <span id="autoCheckLabel">Sync Active</span>
         </button>
       </div>
 
-      <!-- 1-Click Email Switcher -->
+      <!-- Mailbox Switcher -->
       <button class="account-trigger" id="accountTrigger" type="button">
         <div class="account-avatar" id="activeAccAvatar">@</div>
         <div class="account-meta">
-          <div class="account-label" id="activeAccLabel">Loading account...</div>
-          <div class="account-email" id="activeAccEmail">Configure email</div>
+          <div class="account-label" id="activeAccLabel">Loading mailbox...</div>
+          <div class="account-email" id="activeAccEmail">Configure email account</div>
         </div>
-        <span class="account-caret">▾</span>
+        <span class="account-caret">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
       </button>
 
       <div class="account-menu" id="accountMenu">
-        <div class="account-menu-header">Switch Active Email</div>
+        <div class="account-menu-header">Active Mailbox</div>
         <div id="accountMenuList"></div>
         <div class="account-menu-divider"></div>
-        <button class="account-menu-action" id="openAccountsModalBtn" type="button">⚙ Add / Manage Email Accounts</button>
+        <button class="account-menu-action" id="openAccountsModalBtn" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Manage Email Accounts
+        </button>
       </div>
     </div>
 
     <div class="rail-actions">
-      <button class="btn sm" id="openNewJobBtn" type="button">+ New App</button>
-      <button class="btn secondary sm" id="openOnboardBtn" type="button">⤵ Onboard</button>
-      <button class="btn secondary sm icon-only" id="openBriefcaseBtn" type="button" title="Briefcase Document Vault">💼</button>
+      <button class="btn sm" id="openNewJobBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Application
+      </button>
+      <button class="btn secondary sm" id="openOnboardBtn" type="button" title="Import existing email thread">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Import
+      </button>
+      <button class="btn secondary sm icon-only" id="openBriefcaseBtn" type="button" title="Document Vault (Briefcase)">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      </button>
     </div>
 
     <div class="rail-search">
       <div class="search-input-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Search company, role, email...">
+        <span class="search-icon">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input type="text" id="searchInput" placeholder="Filter by company, role, contact...">
       </div>
     </div>
 
@@ -1237,68 +1529,99 @@
   </aside>
 
   <!-- =========================================================
-       CENTER STAGE: The Chat (Hero Workspace)
+       CENTER STAGE: Application Record & Email Correspondence
        ========================================================= -->
   <main class="chat-stage" id="chatStage">
-    <!-- Empty state when no conversation is selected -->
+    <!-- Empty / Overview state when no application is selected -->
     <div class="welcome-stage" id="welcomeStage">
       <div class="welcome-card">
-        <h2>Your Job Conversations, Front & Center</h2>
-        <p>Select a conversation on the left, onboard an existing email thread from any recruiter, or start a fresh application.</p>
+        <div class="welcome-eyebrow">Application Workspace</div>
+        <h2>Manage Applications & Recruiter Correspondence</h2>
+        <p>Select an application from your pipeline to review its full email thread, update stages, manage documents, or send a follow-up.</p>
+        <div class="welcome-kpis">
+          <div class="kpi-tile"><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-lbl">Total</div></div>
+          <div class="kpi-tile"><div class="kpi-val" id="kpiActive">0</div><div class="kpi-lbl">Active</div></div>
+          <div class="kpi-tile"><div class="kpi-val" id="kpiInterview">0</div><div class="kpi-lbl">Interviewing</div></div>
+          <div class="kpi-tile"><div class="kpi-val" id="kpiOffer">0</div><div class="kpi-lbl">Offers</div></div>
+        </div>
         <div class="welcome-actions">
-          <button class="btn" id="welcomeOnboardBtn" type="button">⤵ Onboard Existing Thread</button>
-          <button class="btn secondary" id="welcomeNewBtn" type="button">+ New Application</button>
+          <button class="btn" id="welcomeNewBtn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Application
+          </button>
+          <button class="btn secondary" id="welcomeOnboardBtn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Import Email Thread
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Active Chat View -->
+    <!-- Active Application View -->
     <div id="activeChatView" style="display:none; flex-direction:column; height:100%;">
       <header class="chat-header">
         <div class="chat-header-left">
-          <button class="btn subtle sm mobile-back-btn" id="mobileBackBtn" type="button">←</button>
-          <div class="convo-avatar" id="chatAvatar" style="width:38px;height:38px;">A</div>
+          <button class="btn subtle sm mobile-back-btn" id="mobileBackBtn" type="button" title="Back to list">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <div class="company-monogram" id="chatAvatar">CO</div>
           <div class="chat-header-info">
             <div class="chat-header-title">
               <span id="chatCompany">Company</span>
-              <span style="color:var(--muted);font-weight:400;">—</span>
+              <span style="color:var(--border-strong);font-weight:400;">/</span>
               <span id="chatRole" style="font-weight:500;color:var(--ink-soft);">Role</span>
             </div>
             <div class="chat-header-sub">
               <span id="chatContact">No contact email</span>
-              <span id="chatAccountTag" style="display:none;background:var(--bg-app);padding:1px 7px;border-radius:99px;font-size:11px;"></span>
+              <span id="chatAccountTag" style="display:none;background:var(--bg-canvas);border:1px solid var(--border);padding:0 6px;border-radius:4px;font-size:11px;color:var(--ink-soft);"></span>
             </div>
           </div>
         </div>
 
         <div class="chat-header-actions">
-          <select id="headerStatusSelect" class="status-select Applied" title="Application Status">
+          <select id="headerStatusSelect" class="status-select Applied" title="Application Stage">
             <option value="Applied">Applied</option>
             <option value="Interviewing">Interviewing</option>
             <option value="Offer">Offer</option>
             <option value="Rejected">Rejected</option>
             <option value="Ghosted">Ghosted</option>
           </select>
-          <button class="btn secondary sm" id="syncThreadBtn" type="button" title="Pull latest messages with this contact">↻ Sync</button>
-          <button class="btn secondary sm" id="toggleDrawerBtn" type="button" title="Toggle Details & Files">ⓘ Details</button>
+          <button class="btn secondary sm" id="syncThreadBtn" type="button" title="Sync latest emails with this contact">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Sync
+          </button>
+          <button class="btn secondary sm" id="toggleDrawerBtn" type="button" title="Toggle Record Inspector">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            Inspector
+          </button>
         </div>
       </header>
 
-      <!-- Message Stream -->
+      <!-- Structured Metadata Bar -->
+      <div class="record-meta-bar" id="recordMetaBar"></div>
+
+      <!-- Email Correspondence Stream -->
       <section class="chat-stream" id="chatStream">
         <div class="chat-stream-inner" id="chatStreamInner"></div>
       </section>
 
-      <!-- Integrated Bottom Composer -->
+      <!-- Docked Email & Internal Note Composer -->
       <footer class="composer-wrap">
         <div class="composer-inner">
           <div class="composer-top-bar">
             <div class="composer-mode-group">
-              <button class="mode-tab active" id="modeEmailBtn" type="button">✉ Send Email</button>
-              <button class="mode-tab" id="modeNoteBtn" type="button">📝 Private Note</button>
-              <select id="composerFromSelect" class="composer-from-select" title="Send from email account"></select>
+              <button class="mode-tab active" id="modeEmailBtn" type="button">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                Email Reply
+              </button>
+              <button class="mode-tab" id="modeNoteBtn" type="button">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Internal Note
+              </button>
+              <select id="composerFromSelect" class="composer-from-select" title="Send from mailbox"></select>
             </div>
             <div class="template-chips" id="templateChips">
+              <span class="tpl-label">Templates:</span>
               <button class="tpl-chip" data-tpl="followup" type="button">Follow-up</button>
               <button class="tpl-chip" data-tpl="thankyou" type="button">Thank You</button>
               <button class="tpl-chip" data-tpl="checkin" type="button">Check-in</button>
@@ -1307,22 +1630,37 @@
 
           <div id="emailComposerMeta">
             <div class="composer-fields">
-              <label>To:</label>
+              <label>To</label>
               <input type="email" id="composerTo" placeholder="recruiter@company.com">
-              <label>Subject:</label>
+              <label>Subject</label>
               <input type="text" id="composerSubject" placeholder="Subject line...">
             </div>
           </div>
 
           <div class="composer-attachments" id="composerAttachments"></div>
 
-          <div class="composer-input-row">
-            <textarea id="composerBody" rows="2" placeholder="Write your message... (Ctrl+Enter to send)"></textarea>
-            <div class="composer-tools">
-              <button class="btn subtle sm" id="composerBriefcaseBtn" type="button" title="Attach from Briefcase (with rename)">💼</button>
-              <button class="btn subtle sm" id="composerUploadBtn" type="button" title="Upload file from computer">📎</button>
+          <div class="composer-body-wrap">
+            <textarea id="composerBody" rows="3" placeholder="Compose your email..."></textarea>
+          </div>
+
+          <div class="composer-bottom-bar">
+            <div class="composer-left-tools">
+              <button class="btn secondary sm" id="composerBriefcaseBtn" type="button" title="Attach document from Briefcase">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                Briefcase
+              </button>
+              <button class="btn secondary sm" id="composerUploadBtn" type="button" title="Upload file from computer">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                Attach File
+              </button>
               <input type="file" id="composerFileInput" style="display:none;" multiple>
-              <button class="btn" id="composerSendBtn" type="button">Send ↗</button>
+            </div>
+            <div class="composer-right-tools">
+              <span class="kbd-hint">Ctrl+Enter</span>
+              <button class="btn accent sm" id="composerSendBtn" type="button">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Send Email
+              </button>
             </div>
           </div>
         </div>
@@ -1331,39 +1669,47 @@
   </main>
 
   <!-- =========================================================
-       RIGHT INSPECTOR DRAWER (Collapsible Job Details & Files)
+       RIGHT INSPECTOR DRAWER (Application Details & Documents)
        ========================================================= -->
   <aside class="right-drawer collapsed" id="rightDrawer">
     <div class="drawer-tabs">
-      <button class="drawer-tab active" data-dtab="details" type="button">Details</button>
-      <button class="drawer-tab" data-dtab="files" type="button">Files (<span id="drawerFilesCount">0</span>)</button>
-      <button class="btn subtle sm" id="closeDrawerBtn" type="button" style="margin-left:auto;align-self:center;">✕</button>
+      <button class="drawer-tab active" data-dtab="details" type="button">Record Details</button>
+      <button class="drawer-tab" data-dtab="files" type="button">Documents (<span id="drawerFilesCount">0</span>)</button>
+      <button class="btn subtle sm icon-only" id="closeDrawerBtn" type="button" style="margin-left:auto;" title="Close Inspector">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
 
     <div class="drawer-content" id="drawerDetailsTab">
       <div class="field"><label>Company</label><input type="text" id="detCompany"></div>
-      <div class="field"><label>Role</label><input type="text" id="detRole"></div>
+      <div class="field"><label>Role / Position</label><input type="text" id="detRole"></div>
       <div class="field"><label>Recruiter / Contact Email</label><input type="email" id="detContact" placeholder="recruiter@company.com"></div>
       <div class="field-row">
         <div class="field"><label>Date Applied</label><input type="date" id="detDate"></div>
-        <div class="field"><label>Salary</label><input type="text" id="detSalary" placeholder="e.g. $120k"></div>
+        <div class="field"><label>Compensation</label><input type="text" id="detSalary" placeholder="e.g. $120k"></div>
       </div>
       <div class="field"><label>Location</label><input type="text" id="detLocation" placeholder="Remote / City"></div>
       <div class="field">
-        <label>Job Posting URL <a id="detUrlLink" href="#" target="_blank" style="display:none;color:var(--accent);margin-left:6px;">Open ↗</a></label>
+        <label>Job Posting URL <a id="detUrlLink" href="#" target="_blank" style="display:none;color:var(--accent);margin-left:6px;text-decoration:none;">Open Link ↗</a></label>
         <input type="url" id="detUrl" placeholder="https://...">
       </div>
-      <div class="field"><label>Notes</label><textarea id="detNotes" rows="4"></textarea></div>
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button class="btn" id="saveDetailsBtn" type="button" style="flex:1;">Save Details</button>
+      <div class="field"><label>Application Notes</label><textarea id="detNotes" rows="4"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn" id="saveDetailsBtn" type="button" style="flex:1;">Save Changes</button>
         <button class="btn danger sm" id="deleteJobBtn" type="button">Delete</button>
       </div>
     </div>
 
     <div class="drawer-content" id="drawerFilesTab" style="display:none;">
       <div style="display:flex;gap:6px;margin-bottom:14px;">
-        <button class="btn sm" id="drawerAttachBriefcaseBtn" type="button" style="flex:1;">💼 From Briefcase</button>
-        <button class="btn secondary sm" id="drawerUploadFileBtn" type="button">📎 Upload</button>
+        <button class="btn sm" id="drawerAttachBriefcaseBtn" type="button" style="flex:1;">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          From Briefcase
+        </button>
+        <button class="btn secondary sm" id="drawerUploadFileBtn" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload
+        </button>
         <input type="file" id="drawerFileInput" style="display:none;">
       </div>
       <div id="drawerFilesList"></div>
@@ -1373,20 +1719,22 @@
 </div>
 
 <!-- =========================================================
-     MODAL 1: Email Accounts Manager (Easy Switch & Add)
+     MODAL 1: Email Accounts Manager
      ========================================================= -->
 <div class="modal-backdrop" id="accountsModal">
   <div class="modal">
     <div class="modal-head">
       <h3>Email Accounts</h3>
-      <button class="modal-close" data-close="accountsModal" type="button">×</button>
+      <button class="modal-close" data-close="accountsModal" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div class="modal-body">
       <div id="accountsModalList" style="margin-bottom:18px;"></div>
 
       <div style="border-top:1px solid var(--border); padding-top:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong style="font-size:14px;" id="accFormTitle">Add Another Email Account</strong>
+          <strong style="font-size:13.5px;" id="accFormTitle">Add Email Account</strong>
           <div style="display:flex;gap:4px;">
             <button class="tpl-chip" data-preset="gmail" type="button">Gmail</button>
             <button class="tpl-chip" data-preset="outlook" type="button">Outlook</button>
@@ -1395,15 +1743,15 @@
         </div>
         <input type="hidden" id="accEditId">
         <div class="field-row">
-          <div class="field"><label>Account Label</label><input type="text" id="accLabel" placeholder="e.g. Work Gmail, Personal"></div>
+          <div class="field"><label>Account Label</label><input type="text" id="accLabel" placeholder="e.g. Primary Gmail, Work"></div>
           <div class="field"><label>Sender Display Name</label><input type="text" id="accSenderName" placeholder="e.g. Wilson Nduyu"></div>
         </div>
         <div class="field-row">
           <div class="field"><label>Email Address</label><input type="email" id="accEmail" placeholder="you@gmail.com"></div>
-          <div class="field"><label>App Password</label><input type="password" id="accPass" placeholder="16-char Gmail App Password"></div>
+          <div class="field"><label>App Password</label><input type="password" id="accPass" placeholder="16-char App Password"></div>
         </div>
-        <details style="margin-bottom:12px;font-size:12.5px;color:var(--muted);">
-          <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">Advanced IMAP / SMTP Settings (defaults to Gmail)</summary>
+        <details style="margin-bottom:12px;font-size:12px;color:var(--muted);">
+          <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">Advanced IMAP / SMTP Settings</summary>
           <div class="field-row" style="margin-top:10px;">
             <div class="field"><label>IMAP Host</label><input type="text" id="accImapHost" value="imap.gmail.com"></div>
             <div class="field"><label>IMAP Port</label><input type="number" id="accImapPort" value="993"></div>
@@ -1415,7 +1763,7 @@
         </details>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <button class="btn secondary sm" id="accResetFormBtn" type="button" style="display:none;">Cancel Edit</button>
-          <button class="btn" id="accSaveBtn" type="button">Save & Switch to Account</button>
+          <button class="btn" id="accSaveBtn" type="button">Save & Activate Account</button>
         </div>
       </div>
     </div>
@@ -1423,40 +1771,42 @@
 </div>
 
 <!-- =========================================================
-     MODAL 2: Onboard Existing Application (Fetch Email or Paste)
+     MODAL 2: Import Existing Application Thread
      ========================================================= -->
 <div class="modal-backdrop" id="onboardModal">
   <div class="modal wide">
     <div class="modal-head">
-      <h3>Onboard Existing Application Thread</h3>
-      <button class="modal-close" data-close="onboardModal" type="button">×</button>
+      <h3>Import Application Thread</h3>
+      <button class="modal-close" data-close="onboardModal" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div class="modal-body">
       <div class="seg-tabs">
-        <button class="seg-tab active" data-otab="fetch" type="button">By Recruiter Email (Auto-Fetch)</button>
+        <button class="seg-tab active" data-otab="fetch" type="button">Fetch by Recruiter Email</button>
         <button class="seg-tab" data-otab="paste" type="button">Paste Email / Thread Text</button>
       </div>
 
       <div id="onboardFetchTab">
         <div class="field-row">
           <div class="field">
-            <label>Search Using Email Account</label>
+            <label>Search Mailbox</label>
             <select id="onboardAccountSelect"></select>
           </div>
           <div class="field">
-            <label>Recruiter / Recipient Email</label>
+            <label>Recruiter / Contact Email</label>
             <input type="email" id="onboardFetchEmail" placeholder="recruiter@company.com">
           </div>
         </div>
-        <button class="btn" id="runOnboardFetchBtn" type="button">Fetch Full Conversation</button>
+        <button class="btn" id="runOnboardFetchBtn" type="button">Fetch Email Thread</button>
       </div>
 
       <div id="onboardPasteTab" style="display:none;">
         <div class="field">
-          <label>Paste First Email or Entire Conversation Thread</label>
-          <textarea id="onboardPasteText" rows="5" placeholder="Paste email headers & body here..."></textarea>
+          <label>Paste Email Headers & Body</label>
+          <textarea id="onboardPasteText" rows="5" placeholder="Paste email content here..."></textarea>
         </div>
-        <button class="btn secondary sm" id="parsePastedBtn" type="button">Parse Thread</button>
+        <button class="btn secondary sm" id="parsePastedBtn" type="button">Parse Email</button>
       </div>
 
       <div id="onboardPreviewSection" style="display:none; margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
@@ -1467,7 +1817,7 @@
         <div class="field-row">
           <div class="field"><label>Contact Email</label><input type="email" id="onbContact"></div>
           <div class="field">
-            <label>Status</label>
+            <label>Stage</label>
             <select id="onbStatus">
               <option value="Applied">Applied</option>
               <option value="Interviewing">Interviewing</option>
@@ -1477,13 +1827,13 @@
             </select>
           </div>
         </div>
-        <div style="font-size:12px;font-weight:600;color:var(--ink-soft);">Conversation Preview (<span id="onbMsgCount">0</span> messages)</div>
+        <div style="font-size:12px;font-weight:600;color:var(--ink-soft);">Thread Preview (<span id="onbMsgCount">0</span> messages)</div>
         <div class="preview-thread" id="onbPreviewList"></div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn secondary" data-close="onboardModal" type="button">Cancel</button>
-      <button class="btn" id="confirmOnboardBtn" type="button" disabled>Onboard & Open Chat</button>
+      <button class="btn accent" id="confirmOnboardBtn" type="button" disabled>Import Application</button>
     </div>
   </div>
 </div>
@@ -1495,7 +1845,9 @@
   <div class="modal">
     <div class="modal-head">
       <h3>New Job Application</h3>
-      <button class="modal-close" data-close="newJobModal" type="button">×</button>
+      <button class="modal-close" data-close="newJobModal" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div class="modal-body">
       <div class="field-row">
@@ -1505,7 +1857,7 @@
       <div class="field-row">
         <div class="field"><label>Recruiter / Contact Email</label><input type="email" id="newContact" placeholder="hiring@company.com"></div>
         <div class="field">
-          <label>Status</label>
+          <label>Stage</label>
           <select id="newStatus">
             <option value="Applied">Applied</option>
             <option value="Interviewing">Interviewing</option>
@@ -1517,15 +1869,15 @@
       </div>
       <div class="field-row">
         <div class="field"><label>Date Applied</label><input type="date" id="newDate"></div>
-        <div class="field"><label>Salary / Range</label><input type="text" id="newSalary" placeholder="Optional"></div>
+        <div class="field"><label>Compensation / Range</label><input type="text" id="newSalary" placeholder="Optional"></div>
       </div>
-      <div class="field"><label>Job URL</label><input type="url" id="newUrl" placeholder="https://..."></div>
-      <div class="field"><label>Notes</label><textarea id="newNotes" rows="3" placeholder="Key details, referral, etc."></textarea></div>
+      <div class="field"><label>Job Posting URL</label><input type="url" id="newUrl" placeholder="https://..."></div>
+      <div class="field"><label>Notes</label><textarea id="newNotes" rows="3" placeholder="Key details, referral, hiring manager..."></textarea></div>
       <div class="field">
         <label>Attachments</label>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <button class="btn secondary sm" id="newJobBriefcaseBtn" type="button">💼 Attach from Briefcase</button>
-          <button class="btn secondary sm" id="newJobUploadBtn" type="button">📎 Upload File</button>
+          <button class="btn secondary sm" id="newJobBriefcaseBtn" type="button">From Briefcase</button>
+          <button class="btn secondary sm" id="newJobUploadBtn" type="button">Upload File</button>
           <input type="file" id="newJobFileInput" style="display:none;" multiple>
         </div>
         <div id="newJobAttList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
@@ -1533,7 +1885,7 @@
     </div>
     <div class="modal-foot">
       <button class="btn secondary" data-close="newJobModal" type="button">Cancel</button>
-      <button class="btn" id="createJobBtn" type="button">Create & Open Chat</button>
+      <button class="btn accent" id="createJobBtn" type="button">Create Application</button>
     </div>
   </div>
 </div>
@@ -1544,11 +1896,13 @@
 <div class="modal-backdrop" id="briefcaseModal">
   <div class="modal">
     <div class="modal-head">
-      <h3>💼 Briefcase — Master Documents</h3>
-      <button class="modal-close" data-close="briefcaseModal" type="button">×</button>
+      <h3>Document Vault — Briefcase</h3>
+      <button class="modal-close" data-close="briefcaseModal" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div class="modal-body">
-      <div style="background:var(--bg-sidebar);border:1px dashed var(--border-strong);border-radius:var(--radius-md);padding:12px;margin-bottom:16px;">
+      <div style="background:var(--bg-subtle);border:1px dashed var(--border-strong);border-radius:var(--radius-md);padding:12px;margin-bottom:16px;">
         <div class="field-row">
           <div class="field" style="margin-bottom:8px;">
             <label>Category</label>
@@ -1565,7 +1919,7 @@
             <input type="file" id="bcFileInput">
           </div>
         </div>
-        <button class="btn sm" id="bcUploadBtn" type="button">Upload to Briefcase</button>
+        <button class="btn sm" id="bcUploadBtn" type="button">Upload to Vault</button>
       </div>
       <div id="briefcaseList"></div>
     </div>
@@ -1573,23 +1927,25 @@
 </div>
 
 <!-- =========================================================
-     MODAL 5: Attach from Briefcase Picker (With Rename!)
+     MODAL 5: Attach from Briefcase Picker
      ========================================================= -->
 <div class="modal-backdrop" id="briefcasePickerModal">
   <div class="modal">
     <div class="modal-head">
-      <h3>Attach from Briefcase</h3>
-      <button class="modal-close" data-close="briefcasePickerModal" type="button">×</button>
+      <h3>Attach from Document Vault</h3>
+      <button class="modal-close" data-close="briefcasePickerModal" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div class="modal-body">
-      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Select a document and optionally customize its filename before attaching.</p>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">Select a master document and optionally customize its filename before attaching.</p>
       <div id="pickerList"></div>
-      <div id="pickerRenameBox" style="display:none;margin-top:14px;padding:12px;background:var(--accent-soft);border:1px solid #B7DEC9;border-radius:var(--radius-md);">
+      <div id="pickerRenameBox" style="display:none;margin-top:14px;padding:12px;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:var(--radius-md);">
         <div class="field" style="margin-bottom:8px;">
-          <label>Attach As Filename (optional rename)</label>
+          <label>Attach As Filename</label>
           <input type="text" id="pickerRenameInput">
         </div>
-        <button class="btn sm" id="pickerConfirmBtn" type="button">Attach Document</button>
+        <button class="btn accent sm" id="pickerConfirmBtn" type="button">Attach Document</button>
       </div>
     </div>
   </div>
@@ -1620,10 +1976,25 @@
     pickerSelectedDoc: null,
     onboardMessages: [],
     onboardDateApplied: null,
-    drawerOpen: false
+    drawerOpen: window.innerWidth >= 1260
   };
 
   const $ = (id) => document.getElementById(id);
+
+  /* =========================================================
+     INLINE SVG ICON HELPERS
+     ========================================================= */
+  const ICONS = {
+    file: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    clip: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
+    mail: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+    edit: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    x: '<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    check: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+    send: '<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+    sync: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+    ext: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+  };
 
   /* =========================================================
      UTILITIES
@@ -1651,7 +2022,7 @@
   }
 
   function avatarColor(str) {
-    const colors = ['#1F6F54', '#2B5B8C', '#7C3AED', '#B45309', '#BE185D', '#0F766E', '#4338CA', '#9A3412'];
+    const colors = ['#0F172A', '#1E3A8A', '#1D4ED8', '#0F766E', '#334155', '#3730A3', '#475569'];
     let h = 0;
     for (let i = 0; i < (str || '').length; i++) h = (h * 31 + str.charCodeAt(i)) % colors.length;
     return colors[Math.abs(h) % colors.length];
@@ -1676,6 +2047,14 @@
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
     return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function fmtDateTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) +
+      ' · ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
 
   function fmtTime(iso) {
@@ -1722,7 +2101,7 @@
   });
 
   /* =========================================================
-     ACCOUNTS & EASY EMAIL SWITCHING
+     ACCOUNTS & MAILBOX SWITCHING
      ========================================================= */
   async function loadAccounts() {
     try {
@@ -1745,27 +2124,26 @@
       $('activeAccEmail').textContent = active.email;
     } else if (state.config.email) {
       $('activeAccAvatar').textContent = initials(state.config.email);
-      $('activeAccLabel').textContent = 'Configured Email';
+      $('activeAccLabel').textContent = 'Configured Mailbox';
       $('activeAccEmail').textContent = state.config.email;
     } else {
       $('activeAccAvatar').textContent = '+';
-      $('activeAccLabel').textContent = 'Add Email Account';
-      $('activeAccEmail').textContent = 'Click to connect Gmail / IMAP';
+      $('activeAccLabel').textContent = 'Connect Email Account';
+      $('activeAccEmail').textContent = 'Configure Gmail / IMAP';
     }
 
-    // Populate dropdown list
     const listEl = $('accountMenuList');
     if (state.accounts.length === 0) {
-      listEl.innerHTML = `<div style="padding:8px;font-size:12px;color:var(--muted);">No accounts saved yet.</div>`;
+      listEl.innerHTML = `<div style="padding:8px;font-size:12px;color:var(--muted);">No accounts configured yet.</div>`;
     } else {
       listEl.innerHTML = state.accounts.map(acc => `
         <button class="account-option ${acc.id === state.activeAccountId ? 'active' : ''}" data-switch-acc="${acc.id}" type="button">
-          <div class="account-avatar" style="width:26px;height:26px;font-size:11px;background:${avatarColor(acc.email)}">${esc(initials(acc.label || acc.email))}</div>
+          <div class="account-avatar" style="width:24px;height:24px;font-size:10.5px;background:${avatarColor(acc.email)}">${esc(initials(acc.label || acc.email))}</div>
           <div class="account-meta">
             <div class="account-label">${esc(acc.label)}</div>
             <div class="account-email">${esc(acc.email)}</div>
           </div>
-          ${acc.id === state.activeAccountId ? '<span class="check">✓</span>' : ''}
+          ${acc.id === state.activeAccountId ? `<span class="check">${ICONS.check}</span>` : ''}
         </button>
       `).join('');
       listEl.querySelectorAll('[data-switch-acc]').forEach(btn => {
@@ -1773,7 +2151,6 @@
       });
     }
 
-    // Populate composer From selector & Onboard selector
     const optionsHtml = state.accounts.length
       ? state.accounts.map(a => `<option value="${a.id}" ${a.id === state.activeAccountId ? 'selected' : ''}>From: ${esc(a.email)}</option>`).join('')
       : `<option value="">No email connected</option>`;
@@ -1792,7 +2169,7 @@
       state.accounts = res.accounts || state.accounts;
       renderAccountSwitcher();
       renderAccountsModalList();
-      toast(`Switched active email to ${res.email}`, 'success');
+      toast(`Active mailbox switched to ${res.email}`, 'success');
     } catch (e) {
       toast(e.message, 'error');
     }
@@ -1805,12 +2182,10 @@
   document.addEventListener('click', () => $('accountMenu').classList.remove('open'));
   $('accountMenu').addEventListener('click', (e) => e.stopPropagation());
 
-  // Composer From switcher also switches active account seamlessly
   $('composerFromSelect').addEventListener('change', (e) => {
     if (e.target.value) switchAccount(e.target.value);
   });
 
-  // Accounts Manager Modal
   $('openAccountsModalBtn').addEventListener('click', () => {
     $('accountMenu').classList.remove('open');
     renderAccountsModalList();
@@ -1821,7 +2196,7 @@
   function renderAccountsModalList() {
     const el = $('accountsModalList');
     if (!state.accounts.length) {
-      el.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);background:var(--bg-sidebar);border-radius:var(--radius-md);font-size:13px;">No email accounts added yet. Add your first account below.</div>`;
+      el.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);background:var(--bg-subtle);border-radius:var(--radius-md);font-size:12.5px;">No email accounts configured. Add an account below.</div>`;
       return;
     }
     el.innerHTML = state.accounts.map(a => `
@@ -1829,22 +2204,22 @@
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
           <div class="account-avatar" style="background:${avatarColor(a.email)}">${esc(initials(a.label || a.email))}</div>
           <div style="min-width:0;">
-            <div style="font-weight:600;font-size:13.5px;">${esc(a.label)} ${a.id === state.activeAccountId ? '<span style="font-size:11px;color:var(--accent);font-weight:700;">• Active</span>' : ''}</div>
+            <div style="font-weight:600;font-size:13px;">${esc(a.label)} ${a.id === state.activeAccountId ? '<span style="font-size:11px;color:var(--accent);font-weight:600;">· Active</span>' : ''}</div>
             <div style="font-size:12px;color:var(--muted);">${esc(a.email)} · ${esc(a.senderName)}</div>
           </div>
         </div>
         <div style="display:flex;gap:5px;flex-shrink:0;">
-          ${a.id !== state.activeAccountId ? `<button class="btn sm" data-m-switch="${a.id}" type="button">Use</button>` : ''}
+          ${a.id !== state.activeAccountId ? `<button class="btn sm" data-m-switch="${a.id}" type="button">Activate</button>` : ''}
           <button class="btn secondary sm" data-m-test="${a.id}" type="button">Test</button>
           <button class="btn secondary sm" data-m-edit="${a.id}" type="button">Edit</button>
-          <button class="btn danger sm" data-m-del="${a.id}" type="button">×</button>
+          <button class="btn danger sm icon-only" data-m-del="${a.id}" type="button" title="Remove">${ICONS.x}</button>
         </div>
       </div>
     `).join('');
 
     el.querySelectorAll('[data-m-switch]').forEach(b => b.addEventListener('click', () => switchAccount(b.dataset.mSwitch)));
     el.querySelectorAll('[data-m-test]').forEach(b => b.addEventListener('click', async () => {
-      b.disabled = true; b.textContent = '...';
+      b.disabled = true; b.textContent = 'Testing...';
       try {
         const res = await api(`/api/accounts/${b.dataset.mTest}/test`, { method: 'POST' });
         toast(res.message, 'success');
@@ -1883,18 +2258,18 @@
 
   function resetAccountForm() {
     $('accEditId').value = '';
-    $('accFormTitle').textContent = 'Add Another Email Account';
+    $('accFormTitle').textContent = 'Add Email Account';
     $('accLabel').value = '';
     $('accSenderName').value = '';
     $('accEmail').value = '';
     $('accPass').value = '';
-    $('accPass').placeholder = '16-char Gmail App Password';
+    $('accPass').placeholder = '16-char App Password';
     $('accImapHost').value = 'imap.gmail.com';
     $('accImapPort').value = 993;
     $('accSmtpHost').value = 'smtp.gmail.com';
     $('accSmtpPort').value = 465;
     $('accResetFormBtn').style.display = 'none';
-    $('accSaveBtn').textContent = 'Save & Switch to Account';
+    $('accSaveBtn').textContent = 'Save & Activate Account';
   }
   $('accResetFormBtn').addEventListener('click', resetAccountForm);
 
@@ -1937,14 +2312,14 @@
       renderAccountSwitcher();
       renderAccountsModalList();
       resetAccountForm();
-      toast(editId ? 'Account updated' : `Added & switched to ${payload.email}`, 'success');
+      toast(editId ? 'Account updated' : `Added & activated ${payload.email}`, 'success');
     } catch (err) {
       toast(err.message, 'error');
     }
   });
 
   /* =========================================================
-     JOBS & CONVERSATION LIST
+     APPLICATIONS & PIPELINE LIST
      ========================================================= */
   async function loadJobs(autoSelectFirst = false) {
     try {
@@ -1964,7 +2339,7 @@
         }
       }
     } catch (e) {
-      toast('Failed to load conversations: ' + e.message, 'error');
+      toast('Failed to load applications: ' + e.message, 'error');
     }
   }
 
@@ -1974,11 +2349,18 @@
     const interview = state.jobs.filter(j => j.status === 'Interviewing').length;
     const offer = state.jobs.filter(j => j.status === 'Offer').length;
     const closed = state.jobs.filter(j => ['Rejected', 'Ghosted'].includes(j.status)).length;
+
     $('cntAll').textContent = all;
     $('cntActive').textContent = active;
     $('cntInterview').textContent = interview;
     $('cntOffer').textContent = offer;
     $('cntClosed').textContent = closed;
+
+    // Welcome overview KPIs
+    if ($('kpiTotal')) $('kpiTotal').textContent = all;
+    if ($('kpiActive')) $('kpiActive').textContent = active;
+    if ($('kpiInterview')) $('kpiInterview').textContent = interview;
+    if ($('kpiOffer')) $('kpiOffer').textContent = offer;
   }
 
   function filteredJobs() {
@@ -2000,27 +2382,30 @@
     const list = filteredJobs();
     const el = $('convoList');
     if (!list.length) {
-      el.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;">No conversations match this filter.</div>`;
+      el.innerHTML = `<div style="padding:32px 16px;text-align:center;color:var(--muted);font-size:12.5px;">No applications match this filter.</div>`;
       return;
     }
     el.innerHTML = list.map(j => {
       const isAct = j.id === state.activeJobId;
-      const dotClass = 'dot-' + (j.status || 'Applied');
+      const stage = j.status || 'Applied';
       return `
         <div class="convo-item ${isAct ? 'active' : ''}" data-job-id="${j.id}">
-          <div class="convo-avatar" style="background:${avatarColor(j.company)}">${esc(initials(j.company))}</div>
-          <div class="convo-body">
-            <div class="convo-top">
+          <div class="convo-top">
+            <div class="convo-company-wrap">
+              ${j.unreadCount > 0 ? '<span class="unread-dot" title="Unread reply"></span>' : ''}
               <div class="convo-company">${esc(j.company || 'Untitled')}</div>
-              <div class="convo-time">${esc(fmtRelTime(j.lastMessageTime))}</div>
             </div>
+            <span class="stage-badge stage-${esc(stage)}">${esc(stage)}</span>
+          </div>
+          <div class="convo-mid">
             <div class="convo-role">${esc(j.role || 'Role')}</div>
-            <div class="convo-bottom">
-              <div class="convo-snippet">${esc(j.lastMessageSnippet || 'No messages yet')}</div>
-              <div class="convo-badges">
-                ${j.attachmentsCount > 0 ? `<span style="font-size:11px;color:var(--muted);" title="${j.attachmentsCount} attachments">📎${j.attachmentsCount}</span>` : ''}
-                ${j.unreadCount > 0 ? `<span class="unread-pill">${j.unreadCount}</span>` : `<span class="status-dot ${dotClass}" title="${esc(j.status)}"></span>`}
-              </div>
+            <div class="convo-time">${esc(fmtRelTime(j.lastMessageTime || j.dateApplied))}</div>
+          </div>
+          <div class="convo-bottom">
+            <div class="convo-snippet">${esc(j.lastMessageSnippet || j.contact || 'No correspondence yet')}</div>
+            <div class="convo-badges">
+              ${j.attachmentsCount > 0 ? `<span class="convo-att-count" title="${j.attachmentsCount} document(s)">${ICONS.clip}${j.attachmentsCount}</span>` : ''}
+              ${j.unreadCount > 0 ? `<span class="unread-pill">${j.unreadCount}</span>` : ''}
             </div>
           </div>
         </div>
@@ -2047,7 +2432,7 @@
   });
 
   /* =========================================================
-     SELECT JOB & RENDER CENTER STAGE CHAT
+     SELECT APPLICATION & RENDER WORKSPACE
      ========================================================= */
   async function selectJob(jobId) {
     state.activeJobId = jobId;
@@ -2056,6 +2441,7 @@
     $('appShell').classList.add('chat-open');
     $('welcomeStage').style.display = 'none';
     $('activeChatView').style.display = 'flex';
+    setDrawerOpen(state.drawerOpen);
 
     const job = state.jobs.find(j => j.id === jobId);
     if (!job) return;
@@ -2064,7 +2450,6 @@
     renderChatHeader(job);
     populateDrawerDetails(job);
 
-    // Load messages & attachments in parallel
     try {
       const [msgs, atts] = await Promise.all([
         api(`/api/jobs/${jobId}/messages`),
@@ -2089,25 +2474,46 @@
 
   function renderChatHeader(job) {
     $('chatAvatar').textContent = initials(job.company);
-    $('chatAvatar').style.background = avatarColor(job.company);
     $('chatCompany').textContent = job.company || 'Untitled';
     $('chatRole').textContent = job.role || 'Role';
-    $('chatContact').textContent = job.contact || 'No recruiter email set';
+    $('chatContact').textContent = job.contact || 'No contact email set';
     const sel = $('headerStatusSelect');
     sel.value = job.status || 'Applied';
     sel.className = 'status-select ' + (job.status || 'Applied');
 
     if (job.accountEmail) {
-      $('chatAccountTag').textContent = `via ${job.accountEmail}`;
+      $('chatAccountTag').textContent = `Mailbox: ${job.accountEmail}`;
       $('chatAccountTag').style.display = 'inline-block';
     } else {
       $('chatAccountTag').style.display = 'none';
+    }
+
+    // Populate structured metadata strip
+    const metaParts = [];
+    if (job.dateApplied) {
+      metaParts.push(`<span class="meta-item"><span class="meta-label">Applied:</span> <span class="meta-val">${esc(job.dateApplied)}</span></span>`);
+    }
+    if (job.salary) {
+      metaParts.push(`<span class="meta-item"><span class="meta-label">Compensation:</span> <span class="meta-val">${esc(job.salary)}</span></span>`);
+    }
+    if (job.location) {
+      metaParts.push(`<span class="meta-item"><span class="meta-label">Location:</span> <span class="meta-val">${esc(job.location)}</span></span>`);
+    }
+    if (job.url) {
+      metaParts.push(`<a class="meta-link" href="${esc(job.url)}" target="_blank" rel="noopener">Job Posting ${ICONS.ext}</a>`);
+    }
+    const metaBar = $('recordMetaBar');
+    if (metaParts.length) {
+      metaBar.innerHTML = metaParts.join('<span style="color:var(--border-strong);">·</span>');
+      metaBar.style.display = 'flex';
+    } else {
+      metaBar.style.display = 'none';
     }
   }
 
   function prefillComposerMeta(job, msgs) {
     $('composerTo').value = job.contact || '';
-    const lastEmail = [...msgs].reverse().find(m => m.direction !== 'system' && m.subject);
+    const lastEmail = [...msgs].reverse().find(m => m.direction !== 'system' && m.subject && m.subject !== 'Private Note');
     if (lastEmail && lastEmail.subject) {
       const subj = lastEmail.subject.replace(/^Re:\s*/i, '');
       $('composerSubject').value = `Re: ${subj}`;
@@ -2119,7 +2525,11 @@
   function renderChatStream() {
     const inner = $('chatStreamInner');
     if (!state.messages.length) {
-      inner.innerHTML = `<div class="system-pill">No messages yet. Send an email below or click ↻ Sync to pull your Gmail thread.</div>`;
+      inner.innerHTML = `
+        <div class="empty-thread-card">
+          <div style="font-weight:600;color:var(--ink);margin-bottom:4px;">No Correspondence Recorded</div>
+          <div>Compose an email below, add an internal note, or click <strong>Sync</strong> to fetch existing messages with this contact.</div>
+        </div>`;
       return;
     }
 
@@ -2134,31 +2544,47 @@
       }
 
       if (m.direction === 'system') {
-        html += `<div class="system-pill">${esc(m.body || m.subject)} · ${esc(fmtTime(m.timestamp))}</div>`;
+        html += `
+          <div class="system-log-row">
+            <span class="system-log-dot"></span>
+            <span>${esc(m.body || m.subject)}</span>
+            <span class="system-log-time">${esc(fmtTime(m.timestamp))}</span>
+          </div>`;
         continue;
       }
 
       const isNote = m.direction === 'outgoing' && m.subject === 'Private Note';
-      const rowCls = isNote ? 'outgoing note' : m.direction;
-      const hintBtn = (m.direction === 'incoming' && m.statusHint)
-        ? `<button class="status-hint-btn" data-apply-status="${esc(m.statusHint)}" type="button">Detected: ${esc(m.statusHint)} — Apply</button>`
+      const cardCls = isNote ? 'note' : m.direction;
+      const dirTag = isNote
+        ? '<span class="dir-tag note">Internal Note</span>'
+        : (m.direction === 'outgoing'
+          ? '<span class="dir-tag outbound">Outbound</span>'
+          : '<span class="dir-tag inbound">Inbound</span>');
+
+      const senderLabel = isNote
+        ? 'Internal Note'
+        : (m.sender || (m.direction === 'outgoing' ? 'You' : 'Recruiter'));
+
+      const hintFooter = (m.direction === 'incoming' && m.statusHint)
+        ? `<div class="email-card-footer">
+             <span>Detected stage signal: <strong>${esc(m.statusHint)}</strong></span>
+             <button class="status-hint-btn" data-apply-status="${esc(m.statusHint)}" type="button">Update Stage to ${esc(m.statusHint)}</button>
+           </div>`
         : '';
 
       html += `
-        <div class="msg-row ${rowCls}">
-          <div class="msg-bubble">
-            <div class="msg-sender">
-              <span>${esc(isNote ? '📝 Private Note' : (m.sender || (m.direction === 'outgoing' ? 'You' : 'Recruiter')))}</span>
+        <article class="email-card ${cardCls}">
+          <div class="email-card-header">
+            <div class="email-sender-group">
+              <span class="email-sender-name">${esc(senderLabel)}</span>
+              ${dirTag}
             </div>
-            ${m.subject && !isNote ? `<div class="msg-subject">${esc(m.subject)}</div>` : ''}
-            <div class="msg-body">${esc(m.body || '')}</div>
-            <div class="msg-footer">
-              ${hintBtn}
-              <span>${esc(fmtTime(m.timestamp))}</span>
-              ${m.direction === 'outgoing' && !isNote ? '<span style="color:#2B7A5E;">✓✓</span>' : ''}
-            </div>
+            <div class="email-timestamp">${esc(fmtDateTime(m.timestamp))}</div>
           </div>
-        </div>
+          ${m.subject && !isNote ? `<div class="email-card-subject">${esc(m.subject)}</div>` : ''}
+          <div class="email-card-body">${esc(m.body || '')}</div>
+          ${hintFooter}
+        </article>
       `;
     }
 
@@ -2172,7 +2598,7 @@
   }
 
   /* =========================================================
-     HEADER ACTIONS: Status, Sync Thread, Drawer, Auto-Check
+     HEADER ACTIONS: Stage, Sync Thread, Inspector, Auto-Check
      ========================================================= */
   async function updateJobStatus(newStatus) {
     const job = state.jobs.find(j => j.id === state.activeJobId);
@@ -2189,7 +2615,7 @@
       const msgs = await api(`/api/jobs/${job.id}/messages`);
       state.messages = msgs;
       renderChatStream();
-      toast(`Status updated to ${newStatus}`, 'success');
+      toast(`Stage updated to ${newStatus}`, 'success');
     } catch (e) {
       toast(e.message, 'error');
     }
@@ -2201,7 +2627,7 @@
     if (!state.activeJobId) return;
     const btn = $('syncThreadBtn');
     btn.disabled = true;
-    btn.textContent = '↻ Syncing...';
+    btn.innerHTML = `${ICONS.sync} Syncing...`;
     try {
       const res = await api(`/api/jobs/${state.activeJobId}/sync-thread`, {
         method: 'POST',
@@ -2211,24 +2637,24 @@
       const msgs = await api(`/api/jobs/${state.activeJobId}/messages`);
       state.messages = msgs;
       renderChatStream();
-      toast(res.syncedCount > 0 ? `Synced ${res.syncedCount} new message(s)` : 'Thread is up to date', 'success');
+      toast(res.syncedCount > 0 ? `Synced ${res.syncedCount} new email(s)` : 'Thread is up to date', 'success');
     } catch (e) {
       toast(e.message, 'error');
     } finally {
       btn.disabled = false;
-      btn.textContent = '↻ Sync';
+      btn.innerHTML = `${ICONS.sync} Sync`;
     }
   });
 
   function setDrawerOpen(open) {
     state.drawerOpen = open;
     $('rightDrawer').classList.toggle('collapsed', !open);
+    $('toggleDrawerBtn').classList.toggle('active-toggle', open);
   }
   $('toggleDrawerBtn').addEventListener('click', () => setDrawerOpen(!state.drawerOpen));
   $('closeDrawerBtn').addEventListener('click', () => setDrawerOpen(false));
   $('mobileBackBtn').addEventListener('click', () => $('appShell').classList.remove('chat-open'));
 
-  // Drawer tabs
   document.querySelectorAll('[data-dtab]').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('[data-dtab]').forEach(t => t.classList.remove('active'));
@@ -2239,7 +2665,7 @@
   });
 
   /* =========================================================
-     INTEGRATED CHAT COMPOSER
+     EMAIL & INTERNAL NOTE COMPOSER
      ========================================================= */
   function setComposerMode(mode) {
     state.composerMode = mode;
@@ -2250,15 +2676,14 @@
     $('templateChips').style.display = mode === 'email' ? 'flex' : 'none';
     $('composerBriefcaseBtn').style.display = mode === 'email' ? 'inline-flex' : 'none';
     $('composerUploadBtn').style.display = mode === 'email' ? 'inline-flex' : 'none';
-    $('composerSendBtn').textContent = mode === 'email' ? 'Send ↗' : 'Save Note';
+    $('composerSendBtn').innerHTML = mode === 'email' ? `${ICONS.send} Send Email` : 'Save Internal Note';
     $('composerBody').placeholder = mode === 'email'
-      ? 'Write your email reply... (Ctrl+Enter to send)'
-      : 'Add a private note to this timeline... (Ctrl+Enter to save)';
+      ? 'Compose your email...'
+      : 'Record an internal note for this application...';
   }
   $('modeEmailBtn').addEventListener('click', () => setComposerMode('email'));
   $('modeNoteBtn').addEventListener('click', () => setComposerMode('note'));
 
-  // Quick Templates
   document.querySelectorAll('[data-tpl]').forEach(btn => {
     btn.addEventListener('click', () => {
       const job = state.jobs.find(j => j.id === state.activeJobId);
@@ -2266,11 +2691,11 @@
       const sender = (state.accounts.find(a => a.id === state.activeAccountId)?.senderName) || 'Best regards';
       const t = btn.dataset.tpl;
       if (t === 'followup') {
-        $('composerBody').value = `Hi,\n\nI hope you're doing well. I wanted to follow up on my application for the ${job.role || 'open'} position at ${job.company || 'your company'}. I remain very excited about the opportunity and would love to hear about next steps.\n\nBest regards,\n${sender}`;
+        $('composerBody').value = `Hi,\n\nI hope you're doing well. I wanted to follow up on my application for the ${job.role || 'open'} position at ${job.company || 'your company'}. I remain very interested in the opportunity and would appreciate any update on next steps.\n\nBest regards,\n${sender}`;
       } else if (t === 'thankyou') {
-        $('composerBody').value = `Hi,\n\nThank you so much for taking the time to speak with me about the ${job.role || ''} role at ${job.company || ''}. I enjoyed our conversation and look forward to hearing from you.\n\nWarm regards,\n${sender}`;
+        $('composerBody').value = `Hi,\n\nThank you for taking the time to speak with me regarding the ${job.role || ''} role at ${job.company || ''}. I enjoyed our discussion and look forward to hearing from you.\n\nBest regards,\n${sender}`;
       } else if (t === 'checkin') {
-        $('composerBody').value = `Hi,\n\nJust checking in to see if there are any updates regarding the ${job.role || ''} role at ${job.company || ''}. Please let me know if I can share any additional information.\n\nThanks,\n${sender}`;
+        $('composerBody').value = `Hi,\n\nI am writing to check in on the status of my application for the ${job.role || ''} position at ${job.company || ''}. Please let me know if any additional information would be helpful.\n\nBest regards,\n${sender}`;
       }
       $('composerBody').focus();
     });
@@ -2280,9 +2705,10 @@
     const el = $('composerAttachments');
     el.innerHTML = state.composerAttachments.map((att, idx) => `
       <span class="att-chip">
-        <span>📎 ${esc(att.fileName)}</span>
-        <button type="button" title="Rename" data-catt-rename="${idx}">✎</button>
-        <button type="button" title="Remove" data-catt-rm="${idx}">×</button>
+        ${ICONS.clip}
+        <span>${esc(att.fileName)}</span>
+        <button type="button" title="Rename" data-catt-rename="${idx}">${ICONS.edit}</button>
+        <button type="button" title="Remove" data-catt-rm="${idx}">${ICONS.x}</button>
       </span>
     `).join('');
     el.querySelectorAll('[data-catt-rename]').forEach(b => b.addEventListener('click', () => {
@@ -2306,7 +2732,6 @@
     for (const f of files) {
       try {
         const b64 = await fileToBase64(f);
-        // Save as job attachment immediately so it's stored & sendable
         const res = await api(`/api/jobs/${state.activeJobId}/attachments`, {
           method: 'POST',
           body: JSON.stringify(b64)
@@ -2323,7 +2748,7 @@
   async function sendFromComposer() {
     if (!state.activeJobId) return;
     const body = $('composerBody').value.trim();
-    if (!body) return toast('Please write a message first.', 'error');
+    if (!body) return toast('Please enter a message before sending.', 'error');
 
     const btn = $('composerSendBtn');
     btn.disabled = true;
@@ -2335,7 +2760,7 @@
           body: JSON.stringify({ direction: 'outgoing', sender: 'You', subject: 'Private Note', body })
         });
         $('composerBody').value = '';
-        toast('Private note added', 'success');
+        toast('Internal note saved', 'success');
       } else {
         const to = $('composerTo').value.trim();
         const subject = $('composerSubject').value.trim();
@@ -2365,7 +2790,6 @@
           })
         });
 
-        // Also update job contact if it was empty
         const job = state.jobs.find(j => j.id === state.activeJobId);
         if (job && !job.contact && to) {
           await api(`/api/jobs/${job.id}`, { method: 'PUT', body: JSON.stringify({ ...job, contact: to }) });
@@ -2396,7 +2820,7 @@
   });
 
   /* =========================================================
-     RIGHT DRAWER: Details & Job Attachments
+     RIGHT INSPECTOR: Record Details & Documents
      ========================================================= */
   function populateDrawerDetails(job) {
     $('detCompany').value = job.company || '';
@@ -2431,13 +2855,13 @@
       await loadJobs();
       renderChatHeader(updated);
       $('composerTo').value = updated.contact || '';
-      toast('Details saved', 'success');
+      toast('Application details saved', 'success');
     } catch (e) { toast(e.message, 'error'); }
   });
 
   $('deleteJobBtn').addEventListener('click', async () => {
     if (!state.activeJobId) return;
-    if (!confirm('Delete this job application and its conversation history?')) return;
+    if (!confirm('Delete this job application and all associated correspondence?')) return;
     try {
       await api(`/api/jobs/${state.activeJobId}`, { method: 'DELETE' });
       state.activeJobId = null;
@@ -2453,19 +2877,19 @@
     $('drawerFilesCount').textContent = state.attachments.length;
     const el = $('drawerFilesList');
     if (!state.attachments.length) {
-      el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px 10px;font-size:13px;">No files attached to this job yet.</div>`;
+      el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px 10px;font-size:12.5px;">No documents attached to this application.</div>`;
       return;
     }
     el.innerHTML = state.attachments.map(a => `
       <div class="file-item">
         <div class="file-item-info">
-          <a class="file-item-name" href="/api/attachments/${a.id}/download" target="_blank">📄 ${esc(a.fileName)}</a>
+          <a class="file-item-name" href="/api/attachments/${a.id}/download" target="_blank">${ICONS.file} <span style="overflow:hidden;text-overflow:ellipsis;">${esc(a.fileName)}</span></a>
           <div class="file-item-meta">${esc(fmtBytes(a.fileSize))}</div>
         </div>
-        <div style="display:flex;gap:4px;">
-          <button class="btn subtle sm icon-only" data-f-use="${a.id}" title="Add to email draft">✉</button>
-          <button class="btn subtle sm icon-only" data-f-ren="${a.id}" title="Rename">✎</button>
-          <button class="btn subtle sm icon-only" data-f-del="${a.id}" title="Delete" style="color:var(--danger);">×</button>
+        <div style="display:flex;gap:2px;">
+          <button class="btn subtle sm icon-only" data-f-use="${a.id}" title="Attach to email draft">${ICONS.mail}</button>
+          <button class="btn subtle sm icon-only" data-f-ren="${a.id}" title="Rename">${ICONS.edit}</button>
+          <button class="btn subtle sm icon-only" data-f-del="${a.id}" title="Delete" style="color:var(--danger);">${ICONS.x}</button>
         </div>
       </div>
     `).join('');
@@ -2491,17 +2915,17 @@
         });
         att.fileName = res.fileName;
         renderDrawerFiles();
-        toast('Renamed attachment', 'success');
+        toast('Document renamed', 'success');
       } catch (e) { toast(e.message, 'error'); }
     }));
     el.querySelectorAll('[data-f-del]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Delete this attachment?')) return;
+      if (!confirm('Delete this document?')) return;
       try {
         await api(`/api/attachments/${b.dataset.fDel}`, { method: 'DELETE' });
         state.attachments = state.attachments.filter(x => x.id !== b.dataset.fDel);
         renderDrawerFiles();
         loadJobs();
-        toast('Attachment removed');
+        toast('Document removed');
       } catch (e) { toast(e.message, 'error'); }
     }));
   }
@@ -2517,13 +2941,13 @@
       state.attachments.push(res.attachment);
       renderDrawerFiles();
       loadJobs();
-      toast('File attached', 'success');
+      toast('Document attached', 'success');
     } catch (err) { toast(err.message, 'error'); }
     e.target.value = '';
   });
 
   /* =========================================================
-     BRIEFCASE VAULT & PICKER (WITH RENAME)
+     BRIEFCASE DOCUMENT VAULT & PICKER
      ========================================================= */
   async function loadBriefcase() {
     try { state.briefcase = await api('/api/briefcase'); } catch {}
@@ -2538,24 +2962,24 @@
   function renderBriefcaseModal() {
     const el = $('briefcaseList');
     if (!state.briefcase.length) {
-      el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">Your briefcase is empty. Upload your master Resume or Cover Letter above.</div>`;
+      el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:12.5px;">Your document vault is empty. Upload a master resume or cover letter above.</div>`;
       return;
     }
     el.innerHTML = state.briefcase.map(d => `
       <div class="file-item">
         <div class="file-item-info">
-          <a class="file-item-name" href="/api/briefcase/${d.id}/download" target="_blank">📄 ${esc(d.fileName)}</a>
+          <a class="file-item-name" href="/api/briefcase/${d.id}/download" target="_blank">${ICONS.file} <span style="overflow:hidden;text-overflow:ellipsis;">${esc(d.fileName)}</span></a>
           <div class="file-item-meta">${esc(d.category)} · ${esc(fmtBytes(d.fileSize))}</div>
         </div>
         <button class="btn danger sm" data-bc-del="${d.id}" type="button">Delete</button>
       </div>
     `).join('');
     el.querySelectorAll('[data-bc-del]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Delete from Briefcase?')) return;
+      if (!confirm('Delete document from vault?')) return;
       await api(`/api/briefcase/${b.dataset.bcDel}`, { method: 'DELETE' });
       await loadBriefcase();
       renderBriefcaseModal();
-      toast('Deleted from briefcase');
+      toast('Deleted from vault');
     }));
   }
 
@@ -2571,7 +2995,7 @@
       $('bcFileInput').value = '';
       await loadBriefcase();
       renderBriefcaseModal();
-      toast('Saved to Briefcase', 'success');
+      toast('Saved to Document Vault', 'success');
     } catch (e) { toast(e.message, 'error'); }
   });
 
@@ -2582,12 +3006,12 @@
     await loadBriefcase();
     const el = $('pickerList');
     if (!state.briefcase.length) {
-      el.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">No documents in Briefcase yet. Open 💼 Briefcase to upload one first.</div>`;
+      el.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px;">No documents in your vault yet. Open the Briefcase vault to upload one first.</div>`;
     } else {
       el.innerHTML = state.briefcase.map(d => `
         <div class="file-item" style="cursor:pointer;" data-pick-doc="${d.id}">
           <div class="file-item-info">
-            <div class="file-item-name">📄 ${esc(d.fileName)}</div>
+            <div class="file-item-name">${ICONS.file} <span>${esc(d.fileName)}</span></div>
             <div class="file-item-meta">${esc(d.category)} · ${esc(fmtBytes(d.fileSize))}</div>
           </div>
           <button class="btn secondary sm" type="button">Select</button>
@@ -2634,7 +3058,7 @@
   });
 
   /* =========================================================
-     ONBOARD EXISTING APPLICATION MODAL
+     IMPORT EXISTING APPLICATION MODAL
      ========================================================= */
   function openOnboardModal() {
     state.onboardMessages = [];
@@ -2685,7 +3109,7 @@
     const accountId = $('onboardAccountSelect').value;
     if (!email) return toast('Enter a recruiter email address', 'error');
     const btn = $('runOnboardFetchBtn');
-    btn.disabled = true; btn.textContent = 'Fetching from Email...';
+    btn.disabled = true; btn.textContent = 'Fetching Thread...';
     try {
       const res = await api('/api/fetch-thread-by-email', {
         method: 'POST',
@@ -2699,9 +3123,9 @@
         status: res.detectedStatus,
         dateApplied: res.dateApplied
       });
-      toast(`Found ${res.messages.length} message(s)`, 'success');
+      toast(`Found ${res.messages.length} email(s)`, 'success');
     } catch (e) { toast(e.message, 'error'); }
-    finally { btn.disabled = false; btn.textContent = 'Fetch Full Conversation'; }
+    finally { btn.disabled = false; btn.textContent = 'Fetch Email Thread'; }
   });
 
   $('parsePastedBtn').addEventListener('click', () => {
@@ -2744,7 +3168,7 @@
       closeModal('onboardModal');
       await loadJobs();
       await selectJob(res.id);
-      toast(`Onboarded ${company} (${res.messagesCount} messages)`, 'success');
+      toast(`Imported ${company} (${res.messagesCount} messages)`, 'success');
     } catch (e) { toast(e.message, 'error'); }
   });
 
@@ -2770,8 +3194,9 @@
   function renderNewJobAtts() {
     $('newJobAttList').innerHTML = state.newJobAttachments.map((a, i) => `
       <span class="att-chip">
-        <span>📎 ${esc(a.fileName)}</span>
-        <button type="button" data-nj-rm="${i}">×</button>
+        ${ICONS.clip}
+        <span>${esc(a.fileName)}</span>
+        <button type="button" data-nj-rm="${i}">${ICONS.x}</button>
       </span>
     `).join('');
     $('newJobAttList').querySelectorAll('[data-nj-rm]').forEach(b => b.addEventListener('click', () => {
@@ -2829,11 +3254,11 @@
         state.messages = await api(`/api/jobs/${state.activeJobId}/messages`);
         renderChatStream();
       }
-      toast(res.newRepliesCount > 0 ? `${res.newRepliesCount} new reply(ies) found!` : 'Inbox checked — no new replies', 'success');
+      toast(res.newRepliesCount > 0 ? `${res.newRepliesCount} new reply(ies) found` : 'Inbox checked — no new replies', 'success');
     } catch (e) {
       toast(e.message, 'error');
     } finally {
-      lbl.textContent = 'Live';
+      lbl.textContent = 'Sync Active';
     }
   });
 

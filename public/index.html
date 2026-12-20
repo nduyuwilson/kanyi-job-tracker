@@ -715,9 +715,19 @@
     font-size: 13px;
   }
 
+  /* Correspondence Rows (Left = Inbound, Right = Outbound) */
+  .msg-row {
+    display: flex;
+    width: 100%;
+  }
+  .msg-row.outgoing { justify-content: flex-end; }
+  .msg-row.incoming { justify-content: flex-start; }
+  .msg-row.note { justify-content: flex-end; }
+
   /* Email / Note Document Card */
   .email-card {
     width: 100%;
+    max-width: 78%;
     background: var(--bg-surface);
     border: 1px solid var(--border);
     border-left: 3px solid var(--border-strong);
@@ -726,12 +736,17 @@
     overflow: hidden;
   }
   .email-card.outgoing {
-    border-left-color: var(--outbound-accent);
+    background: #EEF4FF;
+    border-color: #C7DBFF;
+    border-left-color: #2563EB;
   }
   .email-card.incoming {
-    border-left-color: var(--inbound-accent);
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+    border-left-color: #059669;
   }
   .email-card.note {
+    max-width: 74%;
     background: var(--note-bg);
     border-color: var(--note-border);
     border-left-color: var(--note-accent);
@@ -742,12 +757,20 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 11px 16px;
+    padding: 10px 15px;
     border-bottom: 1px solid var(--border);
-    background: rgba(248, 250, 252, 0.7);
+    background: #F8FAFC;
+  }
+  .email-card.outgoing .email-card-header {
+    background: #E2EDFF;
+    border-bottom-color: #C7DBFF;
+  }
+  .email-card.incoming .email-card-header {
+    background: #F8FAFC;
+    border-bottom-color: #E2E8F0;
   }
   .email-card.note .email-card-header {
-    background: rgba(254, 243, 199, 0.35);
+    background: rgba(254, 243, 199, 0.45);
     border-bottom-color: var(--note-border);
   }
 
@@ -982,22 +1005,231 @@
   }
   .att-chip button:hover { opacity: 1; }
 
+  .composer-split {
+    display: flex;
+    flex-direction: column;
+  }
+  .composer-split.preview-open {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: stretch;
+  }
+  .composer-split.preview-open .composer-fields {
+    grid-template-columns: 48px 1fr;
+    row-gap: 4px;
+    padding: 6px 12px;
+  }
+  .composer-editor-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
   .composer-body-wrap {
     padding: 8px 12px 6px;
     background: var(--bg-surface);
+    flex: 1;
   }
   .composer-body-wrap textarea {
     width: 100%;
     border: none;
     outline: none;
     resize: none;
-    min-height: 58px;
+    min-height: 76px;
     max-height: 180px;
     padding: 2px 0;
     font-size: 13.5px;
     line-height: 1.55;
     background: transparent;
     color: var(--ink);
+  }
+
+  /* Live Email Preview Pane */
+  .email-preview-pane {
+    display: none;
+    border-left: 1px solid var(--border);
+    background: #F8FAFC;
+    padding: 10px 12px;
+    overflow-y: auto;
+    max-height: 225px;
+    min-width: 0;
+  }
+  .composer-split.preview-open .email-preview-pane {
+    display: block;
+  }
+  .preview-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .natural-email-sheet {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+  }
+  .natural-email-meta {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .natural-email-meta strong { color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .natural-email-body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
+    color: var(--ink);
+    font-size: 12px;
+  }
+  .natural-email-atts {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    font-size: 11px;
+    color: var(--accent);
+    display: none;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 1100px) {
+    .composer-split.preview-open { grid-template-columns: 1fr; }
+    .email-preview-pane { border-left: none; border-top: 1px solid var(--border); max-height: 165px; }
+  }
+
+  /* Expanded Full-View Composer Mode */
+  .composer-expand-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+    z-index: 140;
+    display: none;
+  }
+  .composer-expand-backdrop.open { display: block; }
+  .composer-wrap.expanded {
+    position: fixed;
+    inset: 28px;
+    z-index: 150;
+    background: transparent;
+    border-top: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .composer-wrap.expanded .composer-inner {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 1160px;
+    height: 100%;
+    max-height: 820px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    border-color: var(--border-strong);
+  }
+  .composer-wrap.expanded .composer-split {
+    flex: 1;
+    min-height: 0;
+  }
+  .composer-wrap.expanded .composer-editor-col {
+    height: 100%;
+    min-height: 0;
+  }
+  .composer-wrap.expanded .composer-body-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .composer-wrap.expanded .composer-body-wrap textarea {
+    flex: 1;
+    height: 100%;
+    min-height: 220px;
+    max-height: none;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .composer-wrap.expanded .email-preview-pane {
+    max-height: none;
+    height: 100%;
+    padding: 16px 18px;
+  }
+  .composer-wrap.expanded .natural-email-sheet {
+    padding: 16px 18px;
+    font-size: 13.5px;
+  }
+  .composer-wrap.expanded .natural-email-meta {
+    font-size: 12.5px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    gap: 4px;
+  }
+  .composer-wrap.expanded .natural-email-body {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  /* Confirm Send Modal Summary */
+  .confirm-email-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .confirm-email-meta {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+  .confirm-email-meta div {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 8px;
+  }
+  .confirm-email-meta strong {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .confirm-email-body {
+    padding: 14px;
+    background: var(--bg-surface);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 13px;
+    line-height: 1.6;
+    max-height: 260px;
+    overflow-y: auto;
+    color: var(--ink);
+  }
+  .confirm-email-atts {
+    padding: 9px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
   }
 
   .composer-bottom-bar {
@@ -1605,8 +1837,9 @@
         <div class="chat-stream-inner" id="chatStreamInner"></div>
       </section>
 
-      <!-- Docked Email & Internal Note Composer -->
-      <footer class="composer-wrap">
+      <!-- Docked / Expandable Email & Internal Note Composer -->
+      <div class="composer-expand-backdrop" id="composerExpandBackdrop"></div>
+      <footer class="composer-wrap" id="composerWrap">
         <div class="composer-inner">
           <div class="composer-top-bar">
             <div class="composer-mode-group">
@@ -1628,19 +1861,38 @@
             </div>
           </div>
 
-          <div id="emailComposerMeta">
-            <div class="composer-fields">
-              <label>To</label>
-              <input type="email" id="composerTo" placeholder="recruiter@company.com">
-              <label>Subject</label>
-              <input type="text" id="composerSubject" placeholder="Subject line...">
+          <div class="composer-split preview-open" id="composerSplit">
+            <div class="composer-editor-col">
+              <div id="emailComposerMeta">
+                <div class="composer-fields">
+                  <label>To</label>
+                  <input type="email" id="composerTo" placeholder="recruiter@company.com">
+                  <label>Subject</label>
+                  <input type="text" id="composerSubject" placeholder="Subject line...">
+                </div>
+              </div>
+
+              <div class="composer-attachments" id="composerAttachments"></div>
+
+              <div class="composer-body-wrap">
+                <textarea id="composerBody" rows="3" placeholder="Compose your email..."></textarea>
+              </div>
             </div>
-          </div>
 
-          <div class="composer-attachments" id="composerAttachments"></div>
-
-          <div class="composer-body-wrap">
-            <textarea id="composerBody" rows="3" placeholder="Compose your email..."></textarea>
+            <div class="email-preview-pane" id="emailPreviewPane">
+              <div class="preview-eyebrow">
+                <span>Email Preview (As sent to recruiter)</span>
+              </div>
+              <div class="natural-email-sheet">
+                <div class="natural-email-meta">
+                  <div><strong>From:</strong><span id="previewFrom">—</span></div>
+                  <div><strong>To:</strong><span id="previewTo">recruiter@company.com</span></div>
+                  <div><strong>Subject:</strong><span id="previewSubject">(No subject)</span></div>
+                </div>
+                <div class="natural-email-body" id="previewBody" style="color:var(--muted);">Start typing to preview your email...</div>
+                <div class="natural-email-atts" id="previewAttList"></div>
+              </div>
+            </div>
           </div>
 
           <div class="composer-bottom-bar">
@@ -1652,6 +1904,14 @@
               <button class="btn secondary sm" id="composerUploadBtn" type="button" title="Upload file from computer">
                 <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                 Attach File
+              </button>
+              <button class="btn secondary sm active-toggle" id="togglePreviewBtn" type="button" title="Toggle live email preview">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                Preview
+              </button>
+              <button class="btn secondary sm" id="toggleExpandComposerBtn" type="button" title="Expand composer for a full view (Esc to collapse)">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                Expand
               </button>
               <input type="file" id="composerFileInput" style="display:none;" multiple>
             </div>
@@ -1951,6 +2211,39 @@
   </div>
 </div>
 
+<!-- =========================================================
+     MODAL 6: Confirm Before Sending Email
+     ========================================================= -->
+<div class="modal-backdrop" id="confirmSendModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3>Confirm &amp; Send Email</h3>
+      <button class="modal-close" data-close="confirmSendModal" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">Please review the final email details below before sending to the recruiter.</p>
+      <div class="confirm-email-box">
+        <div class="confirm-email-meta">
+          <div><strong>From</strong><span id="confirmFrom">—</span></div>
+          <div><strong>To</strong><span id="confirmTo">—</span></div>
+          <div><strong>Subject</strong><span id="confirmSubject">—</span></div>
+        </div>
+        <div class="confirm-email-body" id="confirmBody"></div>
+        <div class="confirm-email-atts" id="confirmAtts"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn secondary" id="cancelConfirmSendBtn" type="button">Cancel &amp; Edit</button>
+      <button class="btn accent" id="confirmSendBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Confirm &amp; Send Email
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
@@ -1976,7 +2269,13 @@
     pickerSelectedDoc: null,
     onboardMessages: [],
     onboardDateApplied: null,
-    drawerOpen: window.innerWidth >= 1260
+    drawerOpen: window.innerWidth >= 1260,
+    previewOpen: true,
+    composerExpanded: false,
+    isSendingEmail: false,
+    pendingEmailPayload: null,
+    lastSentKey: null,
+    lastSentAt: 0
   };
 
   const $ = (id) => document.getElementById(id);
@@ -2158,6 +2457,7 @@
     $('onboardAccountSelect').innerHTML = state.accounts.length
       ? state.accounts.map(a => `<option value="${a.id}" ${a.id === state.activeAccountId ? 'selected' : ''}>${esc(a.label)} (${esc(a.email)})</option>`).join('')
       : `<option value="">No email connected</option>`;
+    updateLivePreview();
   }
 
   async function switchAccount(accountId) {
@@ -2520,6 +2820,7 @@
     } else {
       $('composerSubject').value = `Following up: ${job.role || 'Application'} — ${job.company || ''}`.trim();
     }
+    updateLivePreview();
   }
 
   function renderChatStream() {
@@ -2555,6 +2856,7 @@
 
       const isNote = m.direction === 'outgoing' && m.subject === 'Private Note';
       const cardCls = isNote ? 'note' : m.direction;
+      const rowCls = isNote ? 'note' : m.direction;
       const dirTag = isNote
         ? '<span class="dir-tag note">Internal Note</span>'
         : (m.direction === 'outgoing'
@@ -2573,18 +2875,20 @@
         : '';
 
       html += `
-        <article class="email-card ${cardCls}">
-          <div class="email-card-header">
-            <div class="email-sender-group">
-              <span class="email-sender-name">${esc(senderLabel)}</span>
-              ${dirTag}
+        <div class="msg-row ${rowCls}">
+          <article class="email-card ${cardCls}">
+            <div class="email-card-header">
+              <div class="email-sender-group">
+                <span class="email-sender-name">${esc(senderLabel)}</span>
+                ${dirTag}
+              </div>
+              <div class="email-timestamp">${esc(fmtDateTime(m.timestamp))}</div>
             </div>
-            <div class="email-timestamp">${esc(fmtDateTime(m.timestamp))}</div>
-          </div>
-          ${m.subject && !isNote ? `<div class="email-card-subject">${esc(m.subject)}</div>` : ''}
-          <div class="email-card-body">${esc(m.body || '')}</div>
-          ${hintFooter}
-        </article>
+            ${m.subject && !isNote ? `<div class="email-card-subject">${esc(m.subject)}</div>` : ''}
+            <div class="email-card-body">${esc(m.body || '')}</div>
+            ${hintFooter}
+          </article>
+        </div>
       `;
     }
 
@@ -2676,13 +2980,56 @@
     $('templateChips').style.display = mode === 'email' ? 'flex' : 'none';
     $('composerBriefcaseBtn').style.display = mode === 'email' ? 'inline-flex' : 'none';
     $('composerUploadBtn').style.display = mode === 'email' ? 'inline-flex' : 'none';
+    $('togglePreviewBtn').style.display = mode === 'email' ? 'inline-flex' : 'none';
+    $('composerSplit').classList.toggle('preview-open', mode === 'email' && state.previewOpen);
     $('composerSendBtn').innerHTML = mode === 'email' ? `${ICONS.send} Send Email` : 'Save Internal Note';
     $('composerBody').placeholder = mode === 'email'
       ? 'Compose your email...'
       : 'Record an internal note for this application...';
+    if (mode === 'email') updateLivePreview();
   }
   $('modeEmailBtn').addEventListener('click', () => setComposerMode('email'));
   $('modeNoteBtn').addEventListener('click', () => setComposerMode('note'));
+
+  function updateLivePreview() {
+    if (!$('previewFrom')) return;
+    const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+    const fromEmail = activeAcc?.email || state.config.email || 'not-configured@example.com';
+    const fromName = activeAcc?.senderName || '';
+    $('previewFrom').textContent = fromName ? `${fromName} <${fromEmail}>` : fromEmail;
+    $('previewTo').textContent = $('composerTo').value.trim() || 'recruiter@company.com';
+    $('previewSubject').textContent = $('composerSubject').value.trim() || '(No subject)';
+
+    const bodyText = $('composerBody').value;
+    const bodyEl = $('previewBody');
+    if (bodyText && bodyText.trim()) {
+      bodyEl.textContent = bodyText;
+      bodyEl.style.color = 'var(--ink)';
+    } else {
+      bodyEl.textContent = 'Start typing to preview your email...';
+      bodyEl.style.color = 'var(--muted)';
+    }
+
+    const attEl = $('previewAttList');
+    if (state.composerAttachments.length > 0) {
+      attEl.style.display = 'flex';
+      attEl.innerHTML = `${ICONS.clip} <span>Attachments: ${state.composerAttachments.map(a => esc(a.fileName)).join(', ')}</span>`;
+    } else {
+      attEl.style.display = 'none';
+      attEl.innerHTML = '';
+    }
+  }
+
+  $('togglePreviewBtn').addEventListener('click', () => {
+    state.previewOpen = !state.previewOpen;
+    $('togglePreviewBtn').classList.toggle('active-toggle', state.previewOpen);
+    $('composerSplit').classList.toggle('preview-open', state.composerMode === 'email' && state.previewOpen);
+    if (state.previewOpen) updateLivePreview();
+  });
+
+  ['composerTo', 'composerSubject', 'composerBody'].forEach(id => {
+    $(id).addEventListener('input', updateLivePreview);
+  });
 
   document.querySelectorAll('[data-tpl]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2698,6 +3045,7 @@
         $('composerBody').value = `Hi,\n\nI am writing to check in on the status of my application for the ${job.role || ''} position at ${job.company || ''}. Please let me know if any additional information would be helpful.\n\nBest regards,\n${sender}`;
       }
       $('composerBody').focus();
+      updateLivePreview();
     });
   });
 
@@ -2723,6 +3071,7 @@
       state.composerAttachments.splice(Number(b.dataset.cattRm), 1);
       renderComposerAttachments();
     }));
+    updateLivePreview();
   }
 
   $('composerBriefcaseBtn').addEventListener('click', () => openBriefcasePicker('composer'));
@@ -2745,77 +3094,189 @@
     e.target.value = '';
   });
 
+  const EXPAND_ICON = '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+  const COLLAPSE_ICON = '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+
+  function setComposerExpanded(expanded) {
+    state.composerExpanded = expanded;
+    $('composerWrap').classList.toggle('expanded', expanded);
+    $('composerExpandBackdrop').classList.toggle('open', expanded);
+    const btn = $('toggleExpandComposerBtn');
+    btn.classList.toggle('active-toggle', expanded);
+    btn.innerHTML = expanded ? `${COLLAPSE_ICON} Collapse` : `${EXPAND_ICON} Expand`;
+    if (expanded) {
+      $('composerBody').focus();
+      updateLivePreview();
+    }
+  }
+  $('toggleExpandComposerBtn').addEventListener('click', () => setComposerExpanded(!state.composerExpanded));
+  $('composerExpandBackdrop').addEventListener('click', () => setComposerExpanded(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if ($('confirmSendModal').classList.contains('open')) {
+        if (!state.isSendingEmail) {
+          state.pendingEmailPayload = null;
+          closeModal('confirmSendModal');
+        }
+      } else if (state.composerExpanded) {
+        setComposerExpanded(false);
+      }
+    }
+  });
+
   async function sendFromComposer() {
-    if (!state.activeJobId) return;
+    if (!state.activeJobId || state.isSendingEmail) return;
     const body = $('composerBody').value.trim();
     if (!body) return toast('Please enter a message before sending.', 'error');
 
-    const btn = $('composerSendBtn');
-    btn.disabled = true;
-
-    try {
-      if (state.composerMode === 'note') {
+    if (state.composerMode === 'note') {
+      state.isSendingEmail = true;
+      const btn = $('composerSendBtn');
+      btn.disabled = true;
+      try {
         await api(`/api/jobs/${state.activeJobId}/messages`, {
           method: 'POST',
           body: JSON.stringify({ direction: 'outgoing', sender: 'You', subject: 'Private Note', body })
         });
         $('composerBody').value = '';
+        if (state.composerExpanded) setComposerExpanded(false);
         toast('Internal note saved', 'success');
-      } else {
-        const to = $('composerTo').value.trim();
-        const subject = $('composerSubject').value.trim();
-        if (!to || !subject) {
-          btn.disabled = false;
-          return toast('Recipient email and subject are required.', 'error');
-        }
-        const attachmentIds = state.composerAttachments
-          .filter(a => a.type === 'job')
-          .map(a => ({ id: a.id, fileName: a.fileName }));
-        const briefcaseDocIds = state.composerAttachments
-          .filter(a => a.type === 'briefcase')
-          .map(a => ({ id: a.id, fileName: a.fileName }));
+        await loadJobs();
+        state.messages = await api(`/api/jobs/${state.activeJobId}/messages`);
+        renderChatStream();
+      } catch (e) {
+        toast(e.message, 'error');
+      } finally {
+        state.isSendingEmail = false;
+        btn.disabled = false;
+      }
+      return;
+    }
 
-        const activeAcc = state.accounts.find(a => a.id === state.activeAccountId);
-        await api('/api/send-email', {
-          method: 'POST',
-          body: JSON.stringify({
-            jobId: state.activeJobId,
-            accountId: state.activeAccountId,
-            senderName: activeAcc?.senderName || '',
-            to,
-            subject,
-            body,
-            attachmentIds,
-            briefcaseDocIds
-          })
-        });
+    // Email mode: validate, check duplicate-send guard, then open confirmation modal
+    const to = $('composerTo').value.trim();
+    const subject = $('composerSubject').value.trim();
+    if (!to || !subject) {
+      return toast('Recipient email and subject are required.', 'error');
+    }
 
-        const job = state.jobs.find(j => j.id === state.activeJobId);
-        if (job && !job.contact && to) {
-          await api(`/api/jobs/${job.id}`, { method: 'PUT', body: JSON.stringify({ ...job, contact: to }) });
-        }
+    const sendKey = `${state.activeJobId}|${to.toLowerCase()}|${subject}|${body}`;
+    if (state.lastSentKey === sendKey && (Date.now() - state.lastSentAt) < 60000) {
+      return toast('This exact email was already sent just now. Duplicate send blocked.', 'error');
+    }
 
-        $('composerBody').value = '';
-        state.composerAttachments = [];
-        renderComposerAttachments();
-        toast(`Email sent to ${to}`, 'success');
+    const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+    const fromEmail = activeAcc?.email || state.config.email || 'Configured Mailbox';
+    const fromName = activeAcc?.senderName || '';
+    const attachmentIds = state.composerAttachments
+      .filter(a => a.type === 'job')
+      .map(a => ({ id: a.id, fileName: a.fileName }));
+    const briefcaseDocIds = state.composerAttachments
+      .filter(a => a.type === 'briefcase')
+      .map(a => ({ id: a.id, fileName: a.fileName }));
+    const allAttNames = state.composerAttachments.map(a => a.fileName);
+
+    state.pendingEmailPayload = {
+      jobId: state.activeJobId,
+      accountId: state.activeAccountId,
+      senderName: fromName,
+      to,
+      subject,
+      body,
+      attachmentIds,
+      briefcaseDocIds,
+      sendKey
+    };
+
+    $('confirmFrom').textContent = fromName ? `${fromName} <${fromEmail}>` : fromEmail;
+    $('confirmTo').textContent = to;
+    $('confirmSubject').textContent = subject;
+    $('confirmBody').textContent = body;
+    $('confirmAtts').innerHTML = allAttNames.length
+      ? `${ICONS.clip} <strong>Attachments (${allAttNames.length}):</strong> ${allAttNames.map(n => esc(n)).join(', ')}`
+      : `<span style="color:var(--muted);">No attachments included</span>`;
+
+    $('confirmSendBtn').disabled = false;
+    $('confirmSendBtn').innerHTML = `${ICONS.send} Confirm &amp; Send Email`;
+    openModal('confirmSendModal');
+  }
+
+  async function executeConfirmedEmailSend() {
+    if (state.isSendingEmail || !state.pendingEmailPayload) return;
+
+    // Immediately lock & capture payload so double-clicks cannot fire twice
+    state.isSendingEmail = true;
+    const payload = state.pendingEmailPayload;
+    state.pendingEmailPayload = null;
+
+    const confirmBtn = $('confirmSendBtn');
+    const cancelBtn = $('cancelConfirmSendBtn');
+    const composerBtn = $('composerSendBtn');
+    confirmBtn.disabled = true;
+    cancelBtn.disabled = true;
+    composerBtn.disabled = true;
+    confirmBtn.textContent = 'Sending...';
+
+    try {
+      await api('/api/send-email', {
+        method: 'POST',
+        body: JSON.stringify({
+          jobId: payload.jobId,
+          accountId: payload.accountId,
+          senderName: payload.senderName,
+          to: payload.to,
+          subject: payload.subject,
+          body: payload.body,
+          attachmentIds: payload.attachmentIds,
+          briefcaseDocIds: payload.briefcaseDocIds
+        })
+      });
+
+      state.lastSentKey = payload.sendKey;
+      state.lastSentAt = Date.now();
+
+      const job = state.jobs.find(j => j.id === payload.jobId);
+      if (job && !job.contact && payload.to) {
+        await api(`/api/jobs/${job.id}`, { method: 'PUT', body: JSON.stringify({ ...job, contact: payload.to }) });
       }
 
+      $('composerBody').value = '';
+      state.composerAttachments = [];
+      renderComposerAttachments();
+      closeModal('confirmSendModal');
+      if (state.composerExpanded) setComposerExpanded(false);
+      toast(`Email sent to ${payload.to}`, 'success');
+
       await loadJobs();
-      state.messages = await api(`/api/jobs/${state.activeJobId}/messages`);
+      state.messages = await api(`/api/jobs/${payload.jobId}/messages`);
       renderChatStream();
     } catch (e) {
+      // Restore payload on failure so user can retry if desired
+      state.pendingEmailPayload = payload;
       toast(e.message, 'error');
     } finally {
-      btn.disabled = false;
+      state.isSendingEmail = false;
+      confirmBtn.disabled = false;
+      cancelBtn.disabled = false;
+      composerBtn.disabled = false;
+      confirmBtn.innerHTML = `${ICONS.send} Confirm &amp; Send Email`;
     }
   }
+
+  $('confirmSendBtn').addEventListener('click', executeConfirmedEmailSend);
+  $('cancelConfirmSendBtn').addEventListener('click', () => {
+    if (state.isSendingEmail) return;
+    state.pendingEmailPayload = null;
+    closeModal('confirmSendModal');
+  });
 
   $('composerSendBtn').addEventListener('click', sendFromComposer);
   $('composerBody').addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
-      sendFromComposer();
+      if (!$('confirmSendModal').classList.contains('open') && !state.isSendingEmail) {
+        sendFromComposer();
+      }
     }
   });
 

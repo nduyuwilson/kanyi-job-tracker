@@ -37,6 +37,9 @@ if (!columnNames.has('lastMessageSnippet')) {
 if (!columnNames.has('lastMessageTime')) {
   db.exec("ALTER TABLE jobs ADD COLUMN lastMessageTime TEXT");
 }
+if (!columnNames.has('accountEmail')) {
+  db.exec("ALTER TABLE jobs ADD COLUMN accountEmail TEXT");
+}
 
 // Create messages table for WhatsApp-style thread history
 db.exec(`
@@ -82,6 +85,20 @@ db.exec(`
     uploadedAt TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_briefcase_uploadedAt ON briefcase_documents(uploadedAt);
+
+  CREATE TABLE IF NOT EXISTS email_accounts (
+    id TEXT PRIMARY KEY,
+    label TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    appPassword TEXT NOT NULL,
+    senderName TEXT DEFAULT '',
+    imapHost TEXT DEFAULT 'imap.gmail.com',
+    imapPort INTEGER DEFAULT 993,
+    smtpHost TEXT DEFAULT 'smtp.gmail.com',
+    smtpPort INTEGER DEFAULT 465,
+    isActive INTEGER DEFAULT 0,
+    createdAt TEXT NOT NULL
+  );
 `);
 
 // Migration helper: initialize messages from notes if empty

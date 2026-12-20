@@ -24,6 +24,14 @@ app.use('/uploads', express.static(uploadsDir));
 
 const PORT = process.env.PORT || 3000;
 
+// Prevent transient IMAP / network socket errors (e.g. ECONNRESET) from crashing the server
+process.on('uncaughtException', (err) => {
+  console.error('[Process UncaughtException - Recovered]', err?.code || '', err?.message || err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Process UnhandledRejection - Recovered]', reason?.message || reason);
+});
+
 function reloadEnv() {
   dotenv.config();
   return {
@@ -33,17 +41,163 @@ function reloadEnv() {
   };
 }
 
-function hasCreds() {
-  const { user, pass } = reloadEnv();
-  return Boolean(user && pass);
+// Seed default account from .env if email_accounts table is empty
+function seedDefaultEmailAccount() {
+  try {
+    const count = db.prepare('SELECT count(*) as c FROM email_accounts').get()?.c || 0;
+    const env = reloadEnv();
+    if (count === 0 && env.user && env.pass) {
+      let defaultName = env.name;
+      if (!defaultName) {
+        const local = env.user.split('@')[0];
+        defaultName = local.replace(/[._+-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      }
+      db.prepare(`
+        INSERT OR IGNORE INTO email_accounts (id, label, email, appPassword, senderName, imapHost, imapPort, smtpHost, smtpPort, isActive, createdAt)
+        VALUES (@id, @label, @email, @appPassword, @senderName, 'imap.gmail.com', 993, 'smtp.gmail.com', 465, 1, @createdAt)
+      `).run({
+        id: randomUUID(),
+        label: 'Primary Gmail',
+        email: env.user,
+        appPassword: env.pass,
+        senderName: defaultName,
+        createdAt: new Date().toISOString()
+      });
+    }
+  } catch (e) {
+    console.warn('[Seed Account Warning]', e.message);
+  }
+}
+seedDefaultEmailAccount();
+
+function inferDisplayName(email, senderName) {
+  if (senderName && senderName.trim()) return senderName.trim();
+  if (email && email.includes('@')) {
+    const local = email.split('@')[0];
+    return local.replace(/[._+-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+  return 'Job Applicant';
 }
 
-function requireCreds() {
-  if (!hasCreds()) {
-    const err = new Error('Set GMAIL_USER and GMAIL_APP_PASSWORD in your .env file first. See README.md.');
+function getActiveAccount(accountIdOrEmail = null) {
+  let row = null;
+  if (accountIdOrEmail) {
+    const key = String(accountIdOrEmail).trim();
+    row = db.prepare('SELECT * FROM email_accounts WHERE id = ? OR LOWER(email) = LOWER(?)').get(key, key);
+  }
+  if (!row) {
+    row = db.prepare('SELECT * FROM email_accounts WHERE isActive = 1 LIMIT 1').get();
+  }
+  if (!row) {
+    row = db.prepare('SELECT * FROM email_accounts ORDER BY createdAt ASC LIMIT 1').get();
+  }
+  if (row) {
+    return {
+      id: row.id,
+      label: row.label,
+      user: row.email.trim(),
+      email: row.email.trim(),
+      pass: row.appPassword.trim(),
+      name: inferDisplayName(row.email, row.senderName),
+      senderName: inferDisplayName(row.email, row.senderName),
+      imapHost: row.imapHost || 'imap.gmail.com',
+      imapPort: Number(row.imapPort) || 993,
+      smtpHost: row.smtpHost || 'smtp.gmail.com',
+      smtpPort: Number(row.smtpPort) || 465,
+      isActive: Boolean(row.isActive)
+    };
+  }
+  const env = reloadEnv();
+  if (env.user && env.pass) {
+    return {
+      id: 'env-default',
+      label: 'Primary Gmail',
+      user: env.user,
+      email: env.user,
+      pass: env.pass,
+      name: inferDisplayName(env.user, env.name),
+      senderName: inferDisplayName(env.user, env.name),
+      imapHost: 'imap.gmail.com',
+      imapPort: 993,
+      smtpHost: 'smtp.gmail.com',
+      smtpPort: 465,
+      isActive: true
+    };
+  }
+  return null;
+}
+
+function getAllAccountsSafe() {
+  const rows = db.prepare('SELECT id, label, email, senderName, imapHost, imapPort, smtpHost, smtpPort, isActive, createdAt FROM email_accounts ORDER BY isActive DESC, createdAt ASC').all();
+  return rows.map(r => ({
+    ...r,
+    senderName: inferDisplayName(r.email, r.senderName),
+    isActive: Boolean(r.isActive),
+    hasPassword: true
+  }));
+}
+
+function hasCreds(accountIdOrEmail = null) {
+  const acc = getActiveAccount(accountIdOrEmail);
+  return Boolean(acc && acc.user && acc.pass);
+}
+
+function requireCreds(accountIdOrEmail = null) {
+  const acc = getActiveAccount(accountIdOrEmail);
+  if (!acc || !acc.user || !acc.pass) {
+    const err = new Error('No email account configured. Click the email switcher at the top left to add an account.');
     err.status = 400;
     throw err;
   }
+  return acc;
+}
+
+function createImapClient(account) {
+  const client = new ImapFlow({
+    host: account.imapHost || 'imap.gmail.com',
+    port: Number(account.imapPort) || 993,
+    secure: (Number(account.imapPort) || 993) === 993,
+    auth: { user: account.user, pass: account.pass },
+    logger: false,
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 30000
+  });
+  // Crucial: prevent unhandled 'error' events (like ECONNRESET) from crashing Node
+  client.on('error', (err) => {
+    console.warn(`[IMAP Socket Error - ${account.user}]`, err?.code || '', err?.message || err);
+  });
+  return client;
+}
+
+async function safeCloseImap(client, lock = null) {
+  if (lock) {
+    try { lock.release(); } catch {}
+  }
+  if (client) {
+    try {
+      await client.logout();
+    } catch {
+      try { client.close(); } catch {}
+    }
+  }
+}
+
+function createSmtpTransport(account) {
+  const host = account.smtpHost || 'smtp.gmail.com';
+  const port = Number(account.smtpPort) || 465;
+  if (host === 'smtp.gmail.com') {
+    return nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: account.user, pass: account.pass }
+    });
+  }
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user: account.user, pass: account.pass }
+  });
 }
 
 function escapeHtml(str) {
@@ -208,20 +362,171 @@ if (process.env.GMAIL_USER) {
   } catch (e) {}
 }
 
-/* ---------------- Configuration ---------------- */
+/* ---------------- Configuration & Email Accounts ---------------- */
 
 app.get('/api/config', (req, res) => {
-  const env = reloadEnv();
-  let defaultName = env.name;
-  if (!defaultName && env.user) {
-    const local = env.user.split('@')[0];
-    defaultName = local.replace(/[._+-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  }
+  const acc = getActiveAccount();
+  const accounts = getAllAccountsSafe();
   res.json({
-    email: env.user,
-    senderName: defaultName || 'Job Applicant',
-    hasCreds: Boolean(env.user && env.pass)
+    accountId: acc?.id || null,
+    label: acc?.label || '',
+    email: acc?.email || '',
+    senderName: acc?.senderName || 'Job Applicant',
+    hasCreds: Boolean(acc && acc.user && acc.pass),
+    accounts
   });
+});
+
+app.get('/api/accounts', (req, res) => {
+  const accounts = getAllAccountsSafe();
+  const active = getActiveAccount();
+  res.json({
+    accounts,
+    activeAccountId: active?.id || null,
+    activeEmail: active?.email || ''
+  });
+});
+
+app.post('/api/accounts', (req, res) => {
+  try {
+    const {
+      label,
+      email,
+      appPassword,
+      senderName,
+      imapHost,
+      imapPort,
+      smtpHost,
+      smtpPort,
+      setActive = true
+    } = req.body || {};
+
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cleanPass = (appPassword || '').trim();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return res.status(400).json({ error: 'A valid email address is required.' });
+    }
+    if (!cleanPass) {
+      return res.status(400).json({ error: 'App password is required.' });
+    }
+
+    const existing = db.prepare('SELECT id FROM email_accounts WHERE LOWER(email) = LOWER(?)').get(cleanEmail);
+    if (existing) {
+      return res.status(409).json({ error: 'An account with this email already exists.' });
+    }
+
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    const cleanLabel = (label || '').trim() || cleanEmail.split('@')[0];
+    const cleanSender = inferDisplayName(cleanEmail, senderName);
+    const shouldActivate = setActive || (db.prepare('SELECT count(*) as c FROM email_accounts').get()?.c || 0) === 0;
+
+    if (shouldActivate) {
+      db.prepare('UPDATE email_accounts SET isActive = 0').run();
+    }
+
+    db.prepare(`
+      INSERT INTO email_accounts (id, label, email, appPassword, senderName, imapHost, imapPort, smtpHost, smtpPort, isActive, createdAt)
+      VALUES (@id, @label, @email, @appPassword, @senderName, @imapHost, @imapPort, @smtpHost, @smtpPort, @isActive, @createdAt)
+    `).run({
+      id,
+      label: cleanLabel,
+      email: cleanEmail,
+      appPassword: cleanPass,
+      senderName: cleanSender,
+      imapHost: (imapHost || 'imap.gmail.com').trim(),
+      imapPort: Number(imapPort) || 993,
+      smtpHost: (smtpHost || 'smtp.gmail.com').trim(),
+      smtpPort: Number(smtpPort) || 465,
+      isActive: shouldActivate ? 1 : 0,
+      createdAt: now
+    });
+
+    res.json({ ok: true, id, accounts: getAllAccountsSafe(), activeAccountId: getActiveAccount()?.id || null });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/accounts/:id', (req, res) => {
+  try {
+    const existing = db.prepare('SELECT * FROM email_accounts WHERE id = ?').get(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Account not found.' });
+
+    const { label, email, appPassword, senderName, imapHost, imapPort, smtpHost, smtpPort } = req.body || {};
+    const cleanEmail = (email || existing.email).trim().toLowerCase();
+    const cleanPass = (appPassword && appPassword.trim()) ? appPassword.trim() : existing.appPassword;
+    const cleanLabel = (label && label.trim()) ? label.trim() : existing.label;
+    const cleanSender = (senderName !== undefined) ? inferDisplayName(cleanEmail, senderName) : existing.senderName;
+
+    db.prepare(`
+      UPDATE email_accounts
+      SET label=@label, email=@email, appPassword=@appPassword, senderName=@senderName,
+          imapHost=@imapHost, imapPort=@imapPort, smtpHost=@smtpHost, smtpPort=@smtpPort
+      WHERE id=@id
+    `).run({
+      id: req.params.id,
+      label: cleanLabel,
+      email: cleanEmail,
+      appPassword: cleanPass,
+      senderName: cleanSender,
+      imapHost: (imapHost || existing.imapHost || 'imap.gmail.com').trim(),
+      imapPort: Number(imapPort) || existing.imapPort || 993,
+      smtpHost: (smtpHost || existing.smtpHost || 'smtp.gmail.com').trim(),
+      smtpPort: Number(smtpPort) || existing.smtpPort || 465
+    });
+
+    res.json({ ok: true, accounts: getAllAccountsSafe(), activeAccountId: getActiveAccount()?.id || null });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/accounts/:id/activate', (req, res) => {
+  const existing = db.prepare('SELECT * FROM email_accounts WHERE id = ?').get(req.params.id);
+  if (!existing) return res.status(404).json({ error: 'Account not found.' });
+
+  db.prepare('UPDATE email_accounts SET isActive = 0').run();
+  db.prepare('UPDATE email_accounts SET isActive = 1 WHERE id = ?').run(req.params.id);
+
+  const active = getActiveAccount();
+  res.json({
+    ok: true,
+    activeAccountId: active?.id,
+    email: active?.email,
+    senderName: active?.senderName,
+    label: active?.label,
+    accounts: getAllAccountsSafe()
+  });
+});
+
+app.delete('/api/accounts/:id', (req, res) => {
+  const existing = db.prepare('SELECT * FROM email_accounts WHERE id = ?').get(req.params.id);
+  if (!existing) return res.status(404).json({ error: 'Account not found.' });
+
+  db.prepare('DELETE FROM email_accounts WHERE id = ?').run(req.params.id);
+  if (existing.isActive) {
+    const next = db.prepare('SELECT id FROM email_accounts ORDER BY createdAt ASC LIMIT 1').get();
+    if (next) {
+      db.prepare('UPDATE email_accounts SET isActive = 1 WHERE id = ?').run(next.id);
+    }
+  }
+  res.json({ ok: true, accounts: getAllAccountsSafe(), activeAccountId: getActiveAccount()?.id || null });
+});
+
+app.post('/api/accounts/:id/test', async (req, res) => {
+  const acc = getActiveAccount(req.params.id);
+  if (!acc) return res.status(404).json({ error: 'Account not found.' });
+
+  const client = createImapClient(acc);
+  try {
+    await client.connect();
+    await safeCloseImap(client);
+    res.json({ ok: true, message: `Connected to ${acc.email} successfully.` });
+  } catch (err) {
+    await safeCloseImap(client);
+    res.status(400).json({ error: `Connection failed for ${acc.email}: ${err.message}` });
+  }
 });
 
 /* ---------------- Jobs CRUD ---------------- */
@@ -567,16 +872,14 @@ app.post('/api/jobs/:id/mark-read', (req, res) => {
 
 app.post('/api/send-email', async (req, res) => {
   try {
-    requireCreds();
-    const env = reloadEnv();
-    const { jobId, to, subject, body, senderName, attachmentIds, briefcaseDocIds } = req.body || {};
+    const { jobId, to, subject, body, senderName, attachmentIds, briefcaseDocIds, accountId } = req.body || {};
+    const account = requireCreds(accountId);
     if (!to || !subject || !body) {
       return res.status(400).json({ error: 'to, subject, and body are required.' });
     }
 
-    const emailUser = env.user;
-    const emailPass = env.pass;
-    const finalSenderName = (senderName || env.name || '').trim();
+    const emailUser = account.user;
+    const finalSenderName = (senderName || account.senderName || '').trim();
     const fromAddress = finalSenderName
       ? `"${finalSenderName}" <${emailUser}>`
       : emailUser;
@@ -636,10 +939,7 @@ app.post('/api/send-email', async (req, res) => {
       }
     }
 
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user: emailUser, pass: emailPass }
-    });
+    const transporter = createSmtpTransport(account);
 
     await transporter.sendMail({
       from: fromAddress,
@@ -674,19 +974,20 @@ app.post('/api/send-email', async (req, res) => {
         timestamp: now
       });
 
-      const updatedNotes = (job.notes ? job.notes + '\n\n' : '') +
+      const updatedNotes = (job?.notes ? job.notes + '\n\n' : '') +
         `— Sent email ${new Date().toLocaleDateString()} —\nFrom: ${fromAddress}\nTo: ${to}\nSubject: ${subject}`;
 
-      db.prepare('UPDATE jobs SET notes=?, lastMessageSnippet=?, lastMessageTime=?, updatedAt=? WHERE id=?').run(
+      db.prepare('UPDATE jobs SET notes=?, lastMessageSnippet=?, lastMessageTime=?, accountEmail=?, updatedAt=? WHERE id=?').run(
         updatedNotes,
         `${finalSenderName || 'You'}: ${subject}`,
         now,
+        emailUser,
         now,
         jobId
       );
     }
 
-    res.json({ ok: true, messageId });
+    res.json({ ok: true, messageId, from: emailUser });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }
@@ -694,151 +995,150 @@ app.post('/api/send-email', async (req, res) => {
 
 /* ---------------- IMAP Core Reply Fetcher ---------------- */
 
-async function fetchRepliesForJobs(targetJobs = []) {
-  if (!hasCreds() || !targetJobs.length) return [];
+async function fetchRepliesForJobs(targetJobs = [], accountIdOrEmail = null) {
+  const account = getActiveAccount(accountIdOrEmail);
+  if (!account || !targetJobs.length) return [];
 
-  const env = reloadEnv();
-  const client = new ImapFlow({
-    host: 'imap.gmail.com',
-    port: 993,
-    secure: true,
-    auth: { user: env.user, pass: env.pass },
-    logger: false
-  });
-
+  const client = createImapClient(account);
   const newReplies = [];
-  const userEmail = (env.user || '').toLowerCase().trim();
+  const userEmail = (account.user || '').toLowerCase().trim();
+  let lock = null;
 
   try {
     await client.connect();
-    const lock = await client.getMailboxLock('INBOX');
+    lock = await client.getMailboxLock('INBOX');
 
-    try {
-      for (const job of targetJobs) {
-        if (!job.company && !job.contact) continue;
+    for (const job of targetJobs) {
+      if (!job.company && !job.contact) continue;
 
-        const cleanContact = (job.contact || '').toLowerCase().trim();
-        let uids = [];
+      const cleanContact = (job.contact || '').toLowerCase().trim();
+      let uids = [];
 
-        if (cleanContact) {
-          // If job has a designated recruiter/contact, search only for emails from that contact
+      if (cleanContact) {
+        // If job has a designated recruiter/contact, search only for emails from that contact
+        try {
+          uids = await client.search({ from: cleanContact }, { uid: true });
+        } catch {
           try {
-            uids = await client.search({ from: cleanContact }, { uid: true });
-          } catch {
             uids = await client.search({ text: cleanContact }, { uid: true });
-          }
-        } else if (job.company) {
+          } catch {}
+        }
+      } else if (job.company) {
+        try {
           uids = await client.search({ text: job.company }, { uid: true });
-        }
-
-        const recent = (uids || []).slice(-10).reverse();
-        const existingJobMessages = db.prepare('SELECT * FROM messages WHERE jobId=?').all(job.id);
-
-        for (const uid of recent) {
-          const msg = await client.fetchOne(uid, { envelope: true, source: true }, { uid: true });
-          if (!msg) continue;
-
-          const from = (msg.envelope?.from?.[0]?.address || 'Recruiter').trim();
-          const fromLower = from.toLowerCase();
-
-          // EXCLUDE any email sent from the user's own address!
-          if (userEmail && fromLower === userEmail) {
-            continue;
-          }
-
-          // If contact email is known, STRICTLY require matching contact
-          if (cleanContact && fromLower !== cleanContact) {
-            continue;
-          }
-
-          const externalUid = `gmail-${uid}`;
-          const rawCandidate = {
-            uid: externalUid,
-            externalUid,
-            direction: 'incoming',
-            subject: msg.envelope?.subject || 'Reply',
-            timestamp: msg.envelope?.date ? new Date(msg.envelope.date).toISOString() : new Date().toISOString(),
-            body: ''
-          };
-
-          // Check if already processed or duplicate
-          const dup = isDuplicateMessage(existingJobMessages, rawCandidate);
-          if (dup) continue;
-
-          let rawText = '';
-          if (msg.source) {
-            try {
-              const parsed = await simpleParser(msg.source);
-              rawText = (parsed.text || '').trim();
-            } catch { /* ignore parse error */ }
-          }
-
-          // Strip quoted/sent email thread from the reply snippet!
-          const cleanSnippet = cleanReplyText(rawText);
-          rawCandidate.body = cleanSnippet;
-          if (isDuplicateMessage(existingJobMessages, rawCandidate)) continue;
-
-          const subject = msg.envelope?.subject || 'Reply';
-          const msgDate = msg.envelope?.date ? new Date(msg.envelope.date).toISOString() : new Date().toISOString();
-          const statusHint = parseEmailStatus(subject + '\n' + cleanSnippet);
-
-          const newMsgId = randomUUID();
-          db.prepare(`
-            INSERT INTO messages (id, jobId, direction, sender, recipient, subject, body, html, timestamp, statusHint, isRead, externalUid)
-            VALUES (@id, @jobId, 'incoming', @sender, @recipient, @subject, @body, @html, @timestamp, @statusHint, 0, @externalUid)
-          `).run({
-            id: newMsgId,
-            jobId: job.id,
-            sender: from,
-            recipient: env.user || '',
-            subject,
-            body: cleanSnippet,
-            html: null,
-            timestamp: msgDate,
-            statusHint,
-            externalUid
-          });
-
-          existingJobMessages.push({
-            id: newMsgId,
-            jobId: job.id,
-            direction: 'incoming',
-            sender: from,
-            subject,
-            body: cleanSnippet,
-            timestamp: msgDate,
-            externalUid
-          });
-
-          // Update job snippet and time
-          db.prepare('UPDATE jobs SET lastCheckedAt=?, lastMessageSnippet=?, lastMessageTime=?, updatedAt=? WHERE id=?').run(
-            new Date().toISOString(),
-            `${job.company}: ${subject}`,
-            msgDate,
-            new Date().toISOString(),
-            job.id
-          );
-
-          newReplies.push({
-            id: newMsgId,
-            jobId: job.id,
-            company: job.company,
-            role: job.role,
-            subject,
-            from,
-            date: msgDate,
-            snippet: cleanSnippet,
-            statusHint
-          });
-        }
+        } catch {}
       }
-    } finally {
-      lock.release();
-    }
 
-    await client.logout();
+      const recent = (uids || []).slice(-10).reverse();
+      const existingJobMessages = db.prepare('SELECT * FROM messages WHERE jobId=?').all(job.id);
+
+      for (const uid of recent) {
+        let msg = null;
+        try {
+          msg = await client.fetchOne(uid, { envelope: true, source: true }, { uid: true });
+        } catch { continue; }
+        if (!msg) continue;
+
+        const from = (msg.envelope?.from?.[0]?.address || 'Recruiter').trim();
+        const fromLower = from.toLowerCase();
+
+        // EXCLUDE any email sent from the user's own address!
+        if (userEmail && fromLower === userEmail) {
+          continue;
+        }
+
+        // If contact email is known, STRICTLY require matching contact
+        if (cleanContact && fromLower !== cleanContact) {
+          continue;
+        }
+
+        const externalUid = `imap-${userEmail}-${uid}`;
+        const legacyUid = `gmail-${uid}`;
+        const rawCandidate = {
+          uid: externalUid,
+          externalUid,
+          direction: 'incoming',
+          subject: msg.envelope?.subject || 'Reply',
+          timestamp: msg.envelope?.date ? new Date(msg.envelope.date).toISOString() : new Date().toISOString(),
+          body: ''
+        };
+
+        // Check if already processed or duplicate (including legacy gmail-UID)
+        if (existingJobMessages.some(r => r.externalUid === legacyUid || r.externalUid === externalUid)) continue;
+        const dup = isDuplicateMessage(existingJobMessages, rawCandidate);
+        if (dup) continue;
+
+        let rawText = '';
+        if (msg.source) {
+          try {
+            const parsed = await simpleParser(msg.source);
+            rawText = (parsed.text || '').trim();
+          } catch { /* ignore parse error */ }
+        }
+
+        // Strip quoted/sent email thread from the reply snippet!
+        const cleanSnippet = cleanReplyText(rawText);
+        rawCandidate.body = cleanSnippet;
+        if (isDuplicateMessage(existingJobMessages, rawCandidate)) continue;
+
+        const subject = msg.envelope?.subject || 'Reply';
+        const msgDate = msg.envelope?.date ? new Date(msg.envelope.date).toISOString() : new Date().toISOString();
+        const statusHint = parseEmailStatus(subject + '\n' + cleanSnippet);
+
+        const newMsgId = randomUUID();
+        db.prepare(`
+          INSERT INTO messages (id, jobId, direction, sender, recipient, subject, body, html, timestamp, statusHint, isRead, externalUid)
+          VALUES (@id, @jobId, 'incoming', @sender, @recipient, @subject, @body, @html, @timestamp, @statusHint, 0, @externalUid)
+        `).run({
+          id: newMsgId,
+          jobId: job.id,
+          sender: from,
+          recipient: account.user || '',
+          subject,
+          body: cleanSnippet,
+          html: null,
+          timestamp: msgDate,
+          statusHint,
+          externalUid
+        });
+
+        existingJobMessages.push({
+          id: newMsgId,
+          jobId: job.id,
+          direction: 'incoming',
+          sender: from,
+          subject,
+          body: cleanSnippet,
+          timestamp: msgDate,
+          externalUid
+        });
+
+        // Update job snippet and time
+        db.prepare('UPDATE jobs SET lastCheckedAt=?, lastMessageSnippet=?, lastMessageTime=?, updatedAt=? WHERE id=?').run(
+          new Date().toISOString(),
+          `${job.company}: ${subject}`,
+          msgDate,
+          new Date().toISOString(),
+          job.id
+        );
+
+        newReplies.push({
+          id: newMsgId,
+          jobId: job.id,
+          company: job.company,
+          role: job.role,
+          subject,
+          from,
+          date: msgDate,
+          snippet: cleanSnippet,
+          statusHint
+        });
+      }
+    }
   } catch (err) {
-    console.error('[IMAP Error]', err.message);
+    console.warn(`[IMAP Replies Warning - ${account.user}]`, err?.message || err);
+  } finally {
+    await safeCloseImap(client, lock);
   }
 
   return newReplies;
@@ -962,29 +1262,25 @@ function isDuplicateMessage(existingRows, m) {
   return null;
 }
 
-async function fetchConversationFromGmail({ contactEmail, company, maxResults = 35 }) {
-  if (!hasCreds()) {
-    throw new Error('Gmail credentials are not configured in .env');
-  }
-
-  const env = reloadEnv();
-  const userEmail = (env.user || '').toLowerCase().trim();
-  const client = new ImapFlow({
-    host: 'imap.gmail.com',
-    port: 993,
-    secure: true,
-    auth: { user: env.user, pass: env.pass },
-    logger: false
-  });
-
-  await client.connect();
-  const lock = await client.getMailboxLock('[Gmail]/All Mail');
+async function fetchConversationFromGmail({ contactEmail, company, maxResults = 35, accountId = null }) {
+  const account = requireCreds(accountId);
+  const userEmail = (account.user || '').toLowerCase().trim();
+  const client = createImapClient(account);
+  let lock = null;
 
   const messages = [];
   const uidSet = new Set();
   const cleanEmail = (contactEmail || '').toLowerCase().trim();
+  const isGmail = (account.imapHost || '').toLowerCase().includes('gmail');
 
   try {
+    await client.connect();
+    try {
+      lock = await client.getMailboxLock(isGmail ? '[Gmail]/All Mail' : 'INBOX');
+    } catch {
+      lock = await client.getMailboxLock('INBOX');
+    }
+
     if (cleanEmail) {
       // STRICT SEARCH: ONLY search for emails sent to or from this contact email
       try {
@@ -1048,9 +1344,9 @@ async function fetchConversationFromGmail({ contactEmail, company, maxResults = 
         const isFromUser = userEmail && fromAddr === userEmail;
 
         messages.push({
-          uid: `gmail-${uid}`,
+          uid: isGmail ? `gmail-${uid}` : `imap-${userEmail}-${uid}`,
           direction: isFromUser ? 'outgoing' : 'incoming',
-          sender: isFromUser ? (env.name ? `${env.name} <${userEmail}>` : userEmail) : (msg.envelope?.from?.[0]?.name ? `${msg.envelope.from[0].name} <${fromAddr}>` : fromAddr),
+          sender: isFromUser ? (account.senderName ? `${account.senderName} <${userEmail}>` : userEmail) : (msg.envelope?.from?.[0]?.name ? `${msg.envelope.from[0].name} <${fromAddr}>` : fromAddr),
           recipient: isFromUser ? (toAddr || cleanEmail) : userEmail,
           subject,
           body: cleanSnippet,
@@ -1062,10 +1358,8 @@ async function fetchConversationFromGmail({ contactEmail, company, maxResults = 
       }
     }
   } finally {
-    lock.release();
+    await safeCloseImap(client, lock);
   }
-
-  await client.logout();
 
   // Sort messages chronologically
   messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
@@ -1102,16 +1396,17 @@ async function fetchConversationFromGmail({ contactEmail, company, maxResults = 
 }
 
 app.post('/api/fetch-thread-by-email', async (req, res) => {
-  const { email, company } = req.body || {};
+  const { email, company, accountId } = req.body || {};
   if (!email && !company) {
     return res.status(400).json({ error: 'Please provide a recipient email or company name to fetch.' });
   }
 
   try {
-    requireCreds();
-    const result = await fetchConversationFromGmail({ contactEmail: email, company });
+    const account = requireCreds(accountId);
+    const result = await fetchConversationFromGmail({ contactEmail: email, company, accountId: account.id });
     res.json({
       ok: true,
+      accountEmail: account.email,
       ...result
     });
   } catch (err) {
@@ -1265,7 +1560,8 @@ app.post('/api/onboard-job', async (req, res) => {
 
 app.post('/api/jobs/:id/sync-thread', async (req, res) => {
   try {
-    requireCreds();
+    const { accountId } = req.body || {};
+    const account = requireCreds(accountId);
     const job = db.prepare('SELECT * FROM jobs WHERE id=?').get(req.params.id);
     if (!job) return res.status(404).json({ error: 'Job not found' });
 
@@ -1276,7 +1572,11 @@ app.post('/api/jobs/:id/sync-thread', async (req, res) => {
     }
 
     // Pass contactEmail (and only company if contactEmail is absent)
-    const result = await fetchConversationFromGmail({ contactEmail, company: contactEmail ? '' : company });
+    const result = await fetchConversationFromGmail({
+      contactEmail,
+      company: contactEmail ? '' : company,
+      accountId: account.id
+    });
     const existingRows = db.prepare('SELECT * FROM messages WHERE jobId=?').all(job.id);
 
     const insertStmt = db.prepare(`
